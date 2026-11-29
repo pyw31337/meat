@@ -1,7 +1,7 @@
 {
   "schema": "lets_observability_v1",
-  "run_id": "meat-20261129T160250Z",
-  "observed_at": "2026-11-29T16:02:50.368215+00:00",
+  "run_id": "meat-20261129T185916Z",
+  "observed_at": "2026-11-29T18:59:16.918574+00:00",
   "service_id": "meat",
   "source": "persisted_price_history",
   "stages": {
