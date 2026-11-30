@@ -1,7 +1,7 @@
 {
   "schema": "lets_observability_v1",
-  "run_id": "meat-20261129T185916Z",
-  "observed_at": "2026-11-29T18:59:16.918574+00:00",
+  "run_id": "meat-20261130T031518Z",
+  "observed_at": "2026-11-30T03:15:18.388738+00:00",
   "service_id": "meat",
   "source": "persisted_price_history",
   "stages": {
@@ -30,7 +30,7 @@
     "increment_date": "2026-11-30"
   },
   "artifacts": {
-    "history": "1b8573c8f36181ae18cc8c558baa23a39b81d0b2ce651c867b2eca3ab4be9301"
+    "history": "1bf561597d673ed2e95c31b9d04eed4bd1e5bfa3cbd3fc58b0f21dc99092560d"
   },
   "note": "Persisted price history rows; increment is the latest persisted date."
 }
