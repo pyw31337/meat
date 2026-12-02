@@ -1,13 +1,13 @@
 {
   "schema": "lets_observability_v1",
-  "run_id": "meat-20261202T082758Z",
-  "observed_at": "2026-12-02T08:27:58.783455+00:00",
+  "run_id": "meat-20261202T172106Z",
+  "observed_at": "2026-12-02T17:21:06.373208+00:00",
   "service_id": "meat",
   "source": "persisted_price_history",
   "stages": {
     "collect": {
       "status": "success",
-      "ok": 738,
+      "ok": 749,
       "artifact": true
     },
     "analyze": {
@@ -24,13 +24,13 @@
     }
   },
   "counts": {
-    "records": 738,
-    "unique_records": 738,
+    "records": 749,
+    "unique_records": 749,
     "increment": 11,
-    "increment_date": "2026-12-02"
+    "increment_date": "2026-12-03"
   },
   "artifacts": {
-    "history": "b0780f0116e0779605f20addd6a3cfb05cc28c8d5c0b7dd9a5ba0ee99dde55e3"
+    "history": "5d79386a5670da836fa55a66ecab6caa5b69f61a084a33f6ac18a1ce7ad22d85"
   },
   "note": "Persisted price history rows; increment is the latest persisted date."
 }
