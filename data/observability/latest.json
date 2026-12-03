@@ -1,7 +1,7 @@
 {
   "schema": "lets_observability_v1",
-  "run_id": "meat-20261203T003631Z",
-  "observed_at": "2026-12-03T00:36:31.033556+00:00",
+  "run_id": "meat-20261203T010210Z",
+  "observed_at": "2026-12-03T01:02:10.128390+00:00",
   "service_id": "meat",
   "source": "megamart + kamis.or.kr",
   "stages": {
@@ -35,7 +35,7 @@
   },
   "artifacts": {
     "history": "5d79386a5670da836fa55a66ecab6caa5b69f61a084a33f6ac18a1ce7ad22d85",
-    "kamis": "facc6f163eba6a2f49bbe7c1bb5855ababe88c191ca19db4eeb95eb3d1f1bc66"
+    "kamis": "2d270ca42b84a9040bbeee12b62329ea535024473d1c6677765cbacbfa54bd2a"
   },
   "note": "Persisted MegaMart price history cross-validated against live aT KAMIS retail benchmark."
 }

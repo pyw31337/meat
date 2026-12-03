@@ -62,14 +62,16 @@ jobs:
 
     - name: Publish observability ledger
       if: success()
-      run: python scripts/record_observability.py
+      run: |
+        python scripts/build_integrated_meat_analytics.py
+        python scripts/record_observability.py
 
     - name: Commit collected data and observability
       if: success()
       run: |
         git config user.name "github-actions[bot]"
         git config user.email "github-actions[bot]@users.noreply.github.com"
-        git add history/prices.csv history/last_alert_sent.txt history/notification_status.json data/observability/latest.json
+        git add history/prices.csv history/last_alert_sent.txt history/notification_status.json data/integrated_meat_analytics.json data/observability/latest.json
         git diff --staged --quiet && exit 0
         git commit -m "data: update daily price history [skip ci]"
         for attempt in 1 2 3; do

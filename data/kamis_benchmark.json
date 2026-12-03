@@ -1,6 +1,6 @@
 {
   "schema": "letsmeat.kamis_crosscheck.v1",
-  "generated_at": "2026-12-03T09:36:06.546324+09:00",
+  "generated_at": "2026-12-03T10:02:10.048684+09:00",
   "source": "kamis.or.kr/dailySalesList",
   "counts": {
     "kamis_total_rows": 246,
