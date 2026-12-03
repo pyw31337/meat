@@ -1,15 +1,15 @@
 {
   "schema": "lets_observability_v1",
-  "run_id": "meat-20261203T130508Z",
-  "observed_at": "2026-12-03T13:05:08.490850+00:00",
+  "run_id": "meat-20261203T212615Z",
+  "observed_at": "2026-12-03T21:26:15.654220+00:00",
   "service_id": "meat",
   "source": "megamart + kamis.or.kr",
   "stages": {
     "collect": {
       "status": "success",
-      "ok": 895,
+      "ok": 906,
       "external_fetched": 146,
-      "ledger_verified": 749,
+      "ledger_verified": 760,
       "artifact": true
     },
     "analyze": {
@@ -26,15 +26,15 @@
     }
   },
   "counts": {
-    "records": 749,
-    "unique_records": 749,
+    "records": 760,
+    "unique_records": 760,
     "kamis_retail_rows": 146,
     "megamart_vs_kamis": 11,
     "increment": 11,
-    "increment_date": "2026-12-03"
+    "increment_date": "2026-12-04"
   },
   "artifacts": {
-    "history": "5d79386a5670da836fa55a66ecab6caa5b69f61a084a33f6ac18a1ce7ad22d85",
+    "history": "95089647230f4efcd1970c2b00e21b32230455f48d0e340c2aeb09a3d5788162",
     "kamis": "2d270ca42b84a9040bbeee12b62329ea535024473d1c6677765cbacbfa54bd2a"
   },
   "note": "Persisted MegaMart price history cross-validated against live aT KAMIS retail benchmark."
