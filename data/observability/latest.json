@@ -1,18 +1,20 @@
 {
   "schema": "lets_observability_v1",
-  "run_id": "meat-20261202T211422Z",
-  "observed_at": "2026-12-02T21:14:22.157557+00:00",
+  "run_id": "meat-20261203T003631Z",
+  "observed_at": "2026-12-03T00:36:31.033556+00:00",
   "service_id": "meat",
-  "source": "persisted_price_history",
+  "source": "megamart + kamis.or.kr",
   "stages": {
     "collect": {
       "status": "success",
-      "ok": 749,
+      "ok": 895,
+      "external_fetched": 146,
+      "ledger_verified": 749,
       "artifact": true
     },
     "analyze": {
-      "status": "not_started",
-      "ok": null
+      "status": "success",
+      "ok": 11
     },
     "quality": {
       "status": "success",
@@ -26,11 +28,14 @@
   "counts": {
     "records": 749,
     "unique_records": 749,
+    "kamis_retail_rows": 146,
+    "megamart_vs_kamis": 11,
     "increment": 11,
     "increment_date": "2026-12-03"
   },
   "artifacts": {
-    "history": "5d79386a5670da836fa55a66ecab6caa5b69f61a084a33f6ac18a1ce7ad22d85"
+    "history": "5d79386a5670da836fa55a66ecab6caa5b69f61a084a33f6ac18a1ce7ad22d85",
+    "kamis": "facc6f163eba6a2f49bbe7c1bb5855ababe88c191ca19db4eeb95eb3d1f1bc66"
   },
-  "note": "Persisted price history rows; increment is the latest persisted date."
+  "note": "Persisted MegaMart price history cross-validated against live aT KAMIS retail benchmark."
 }

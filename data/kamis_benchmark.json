@@ -1,0 +1,818 @@
+{
+  "schema": "letsmeat.kamis_crosscheck.v1",
+  "generated_at": "2026-12-03T09:36:06.546324+09:00",
+  "source": "kamis.or.kr/dailySalesList",
+  "counts": {
+    "kamis_total_rows": 246,
+    "kamis_retail_rows": 146,
+    "kamis_livestock_rows": 28,
+    "megamart_latest_rows": 11
+  },
+  "livestock_benchmarks": [
+    {
+      "source": "kamis.or.kr",
+      "source_id": "500:1:소/안심(1++등급)",
+      "category": "축산물",
+      "product_name": "소/안심(1++등급)",
+      "unit": "100g",
+      "price_latest": 20084,
+      "price_day_ago": 20080,
+      "latest_date": "2026-12-01"
+    },
+    {
+      "source": "kamis.or.kr",
+      "source_id": "500:2:소/안심(1+등급)",
+      "category": "축산물",
+      "product_name": "소/안심(1+등급)",
+      "unit": "100g",
+      "price_latest": 17981,
+      "price_day_ago": 18024,
+      "latest_date": "2026-12-01"
+    },
+    {
+      "source": "kamis.or.kr",
+      "source_id": "500:3:소/안심(1등급)",
+      "category": "축산물",
+      "product_name": "소/안심(1등급)",
+      "unit": "100g",
+      "price_latest": 16470,
+      "price_day_ago": 16451,
+      "latest_date": "2026-12-01"
+    },
+    {
+      "source": "kamis.or.kr",
+      "source_id": "500:1:소/등심(1++등급)",
+      "category": "축산물",
+      "product_name": "소/등심(1++등급)",
+      "unit": "100g",
+      "price_latest": 16602,
+      "price_day_ago": 16594,
+      "latest_date": "2026-12-01"
+    },
+    {
+      "source": "kamis.or.kr",
+      "source_id": "500:2:소/등심(1+등급)",
+      "category": "축산물",
+      "product_name": "소/등심(1+등급)",
+      "unit": "100g",
+      "price_latest": 14243,
+      "price_day_ago": 14250,
+      "latest_date": "2026-12-01"
+    },
+    {
+      "source": "kamis.or.kr",
+      "source_id": "500:3:소/등심(1등급)",
+      "category": "축산물",
+      "product_name": "소/등심(1등급)",
+      "unit": "100g",
+      "price_latest": 12066,
+      "price_day_ago": 12063,
+      "latest_date": "2026-12-01"
+    },
+    {
+      "source": "kamis.or.kr",
+      "source_id": "500:1:소/설도(1++등급)",
+      "category": "축산물",
+      "product_name": "소/설도(1++등급)",
+      "unit": "100g",
+      "price_latest": 6485,
+      "price_day_ago": 6484,
+      "latest_date": "2026-12-01"
+    },
+    {
+      "source": "kamis.or.kr",
+      "source_id": "500:2:소/설도(1+등급)",
+      "category": "축산물",
+      "product_name": "소/설도(1+등급)",
+      "unit": "100g",
+      "price_latest": 5670,
+      "price_day_ago": 5672,
+      "latest_date": "2026-12-01"
+    },
+    {
+      "source": "kamis.or.kr",
+      "source_id": "500:3:소/설도(1등급)",
+      "category": "축산물",
+      "product_name": "소/설도(1등급)",
+      "unit": "100g",
+      "price_latest": 5226,
+      "price_day_ago": 5212,
+      "latest_date": "2026-12-01"
+    },
+    {
+      "source": "kamis.or.kr",
+      "source_id": "500:1:소/양지(1++등급)",
+      "category": "축산물",
+      "product_name": "소/양지(1++등급)",
+      "unit": "100g",
+      "price_latest": 8089,
+      "price_day_ago": 8076,
+      "latest_date": "2026-12-01"
+    },
+    {
+      "source": "kamis.or.kr",
+      "source_id": "500:2:소/양지(1+등급)",
+      "category": "축산물",
+      "product_name": "소/양지(1+등급)",
+      "unit": "100g",
+      "price_latest": 7297,
+      "price_day_ago": 7299,
+      "latest_date": "2026-12-01"
+    },
+    {
+      "source": "kamis.or.kr",
+      "source_id": "500:3:소/양지(1등급)",
+      "category": "축산물",
+      "product_name": "소/양지(1등급)",
+      "unit": "100g",
+      "price_latest": 6918,
+      "price_day_ago": 6919,
+      "latest_date": "2026-12-01"
+    },
+    {
+      "source": "kamis.or.kr",
+      "source_id": "500:1:소/갈비(1++등급)",
+      "category": "축산물",
+      "product_name": "소/갈비(1++등급)",
+      "unit": "100g",
+      "price_latest": 8528,
+      "price_day_ago": 8999,
+      "latest_date": "2026-12-01"
+    },
+    {
+      "source": "kamis.or.kr",
+      "source_id": "500:2:소/갈비(1+등급)",
+      "category": "축산물",
+      "product_name": "소/갈비(1+등급)",
+      "unit": "100g",
+      "price_latest": 7525,
+      "price_day_ago": 7525,
+      "latest_date": "2026-12-01"
+    },
+    {
+      "source": "kamis.or.kr",
+      "source_id": "500:3:소/갈비(1등급)",
+      "category": "축산물",
+      "product_name": "소/갈비(1등급)",
+      "unit": "100g",
+      "price_latest": 7093,
+      "price_day_ago": 7093,
+      "latest_date": "2026-12-01"
+    },
+    {
+      "source": "kamis.or.kr",
+      "source_id": "500:0:돼지/앞다리",
+      "category": "축산물",
+      "product_name": "돼지/앞다리",
+      "unit": "100g",
+      "price_latest": 1592,
+      "price_day_ago": 1592,
+      "latest_date": "2026-12-01"
+    },
+    {
+      "source": "kamis.or.kr",
+      "source_id": "500:0:돼지/삼겹살",
+      "category": "축산물",
+      "product_name": "돼지/삼겹살",
+      "unit": "100g",
+      "price_latest": 2789,
+      "price_day_ago": 2785,
+      "latest_date": "2026-12-01"
+    },
+    {
+      "source": "kamis.or.kr",
+      "source_id": "500:0:돼지/갈비",
+      "category": "축산물",
+      "product_name": "돼지/갈비",
+      "unit": "100g",
+      "price_latest": 1511,
+      "price_day_ago": 1512,
+      "latest_date": "2026-12-01"
+    },
+    {
+      "source": "kamis.or.kr",
+      "source_id": "500:0:돼지/목심",
+      "category": "축산물",
+      "product_name": "돼지/목심",
+      "unit": "100g",
+      "price_latest": 2608,
+      "price_day_ago": 2607,
+      "latest_date": "2026-12-01"
+    },
+    {
+      "source": "kamis.or.kr",
+      "source_id": "500:81:수입 소고기/갈비(미국산)",
+      "category": "축산물",
+      "product_name": "수입 소고기/갈비(미국산)",
+      "unit": "100g",
+      "price_latest": 4908,
+      "price_day_ago": 4907,
+      "latest_date": "2026-12-01"
+    },
+    {
+      "source": "kamis.or.kr",
+      "source_id": "500:82:수입 소고기/갈비(호주산)",
+      "category": "축산물",
+      "product_name": "수입 소고기/갈비(호주산)",
+      "unit": "100g",
+      "price_latest": 4252,
+      "price_day_ago": 4249,
+      "latest_date": "2026-12-01"
+    },
+    {
+      "source": "kamis.or.kr",
+      "source_id": "500:81:수입 소고기/갈비살(미국산)",
+      "category": "축산물",
+      "product_name": "수입 소고기/갈비살(미국산)",
+      "unit": "100g",
+      "price_latest": 5813,
+      "price_day_ago": 5813,
+      "latest_date": "2026-12-01"
+    },
+    {
+      "source": "kamis.or.kr",
+      "source_id": "500:82:수입 소고기/갈비살(호주산)",
+      "category": "축산물",
+      "product_name": "수입 소고기/갈비살(호주산)",
+      "unit": "100g",
+      "price_latest": 5680,
+      "price_day_ago": 5680,
+      "latest_date": "2026-12-01"
+    },
+    {
+      "source": "kamis.or.kr",
+      "source_id": "500:0:수입 돼지고기/삼겹살",
+      "category": "축산물",
+      "product_name": "수입 돼지고기/삼겹살",
+      "unit": "100g",
+      "price_latest": 1566,
+      "price_day_ago": 1560,
+      "latest_date": "2026-12-01"
+    },
+    {
+      "source": "kamis.or.kr",
+      "source_id": "500:0:닭/육계(kg)",
+      "category": "축산물",
+      "product_name": "닭/육계(kg)",
+      "unit": "1kg",
+      "price_latest": 5117,
+      "price_day_ago": 5117,
+      "latest_date": "2026-12-01"
+    },
+    {
+      "source": "kamis.or.kr",
+      "source_id": "500:71:계란/XL10구(일반란)",
+      "category": "축산물",
+      "product_name": "계란/XL10구(일반란)",
+      "unit": "10구",
+      "price_latest": 4001,
+      "price_day_ago": 4001,
+      "latest_date": "2026-12-01"
+    },
+    {
+      "source": "kamis.or.kr",
+      "source_id": "500:71:계란/XL30구(일반란)",
+      "category": "축산물",
+      "product_name": "계란/XL30구(일반란)",
+      "unit": "30구",
+      "price_latest": 6892,
+      "price_day_ago": 6892,
+      "latest_date": "2026-12-01"
+    },
+    {
+      "source": "kamis.or.kr",
+      "source_id": "500:0:우유/흰우유",
+      "category": "축산물",
+      "product_name": "우유/흰우유",
+      "unit": "1L",
+      "price_latest": 2945,
+      "price_day_ago": 2945,
+      "latest_date": "2026-12-01"
+    }
+  ],
+  "produce_benchmarks": [
+    {
+      "source": "kamis.or.kr",
+      "source_id": "100:272:쌀/20kg",
+      "category": "식량작물",
+      "product_name": "쌀/20kg",
+      "unit": "20kg",
+      "price_latest": 63292,
+      "price_day_ago": 63516,
+      "latest_date": "2026-12-02"
+    },
+    {
+      "source": "kamis.or.kr",
+      "source_id": "100:1537:쌀/10kg",
+      "category": "식량작물",
+      "product_name": "쌀/10kg",
+      "unit": "10kg",
+      "price_latest": 34294,
+      "price_day_ago": 34684,
+      "latest_date": "2026-12-02"
+    },
+    {
+      "source": "kamis.or.kr",
+      "source_id": "100:274:찹쌀/일반계",
+      "category": "식량작물",
+      "product_name": "찹쌀/일반계",
+      "unit": "1kg",
+      "price_latest": 5185,
+      "price_day_ago": 5214,
+      "latest_date": "2026-12-02"
+    },
+    {
+      "source": "kamis.or.kr",
+      "source_id": "100:3221:보리쌀/찰보리",
+      "category": "식량작물",
+      "product_name": "보리쌀/찰보리",
+      "unit": "1kg",
+      "price_latest": 5036,
+      "price_day_ago": 5044,
+      "latest_date": "2026-12-02"
+    },
+    {
+      "source": "kamis.or.kr",
+      "source_id": "100:3224:혼식곡/국산",
+      "category": "식량작물",
+      "product_name": "혼식곡/국산",
+      "unit": "1kg",
+      "price_latest": 7785,
+      "price_day_ago": 7809,
+      "latest_date": "2026-12-02"
+    },
+    {
+      "source": "kamis.or.kr",
+      "source_id": "100:3216:현미/찰현미",
+      "category": "식량작물",
+      "product_name": "현미/찰현미",
+      "unit": "1kg",
+      "price_latest": 5707,
+      "price_day_ago": 5707,
+      "latest_date": "2026-12-02"
+    },
+    {
+      "source": "kamis.or.kr",
+      "source_id": "100:275:콩/흰 콩(국산)",
+      "category": "식량작물",
+      "product_name": "콩/흰 콩(국산)",
+      "unit": "500g",
+      "price_latest": 5041,
+      "price_day_ago": 5062,
+      "latest_date": "2026-12-02"
+    },
+    {
+      "source": "kamis.or.kr",
+      "source_id": "100:277:팥/붉은 팥(국산)",
+      "category": "식량작물",
+      "product_name": "팥/붉은 팥(국산)",
+      "unit": "500g",
+      "price_latest": 13004,
+      "price_day_ago": 13255,
+      "latest_date": "2026-12-02"
+    },
+    {
+      "source": "kamis.or.kr",
+      "source_id": "100:279:녹두/국산",
+      "category": "식량작물",
+      "product_name": "녹두/국산",
+      "unit": "500g",
+      "price_latest": 12281,
+      "price_day_ago": 12281,
+      "latest_date": "2026-12-02"
+    },
+    {
+      "source": "kamis.or.kr",
+      "source_id": "100:281:고구마/밤",
+      "category": "식량작물",
+      "product_name": "고구마/밤",
+      "unit": "1kg",
+      "price_latest": 4987,
+      "price_day_ago": 5008,
+      "latest_date": "2026-12-02"
+    },
+    {
+      "source": "kamis.or.kr",
+      "source_id": "100:285:감자/수미(노지)",
+      "category": "식량작물",
+      "product_name": "감자/수미(노지)",
+      "unit": "100g",
+      "price_latest": 351,
+      "price_day_ago": 352,
+      "latest_date": "2026-12-02"
+    },
+    {
+      "source": "kamis.or.kr",
+      "source_id": "200:293:배추/가을",
+      "category": "채소류",
+      "product_name": "배추/가을",
+      "unit": "1포기",
+      "price_latest": 2691,
+      "price_day_ago": 2632,
+      "latest_date": "2026-12-02"
+    },
+    {
+      "source": "kamis.or.kr",
+      "source_id": "200:297:양배추/양배추",
+      "category": "채소류",
+      "product_name": "양배추/양배추",
+      "unit": "1포기",
+      "price_latest": 3973,
+      "price_day_ago": 3966,
+      "latest_date": "2026-12-02"
+    },
+    {
+      "source": "kamis.or.kr",
+      "source_id": "200:2241:알배기배추/알배기배추",
+      "category": "채소류",
+      "product_name": "알배기배추/알배기배추",
+      "unit": "1포기",
+      "price_latest": 2829,
+      "price_day_ago": 2844,
+      "latest_date": "2026-12-02"
+    },
+    {
+      "source": "kamis.or.kr",
+      "source_id": "200:2243:브로콜리/브로콜리(국산)",
+      "category": "채소류",
+      "product_name": "브로콜리/브로콜리(국산)",
+      "unit": "1개",
+      "price_latest": 2138,
+      "price_day_ago": 2171,
+      "latest_date": "2026-12-02"
+    },
+    {
+      "source": "kamis.or.kr",
+      "source_id": "200:299:시금치/시금치",
+      "category": "채소류",
+      "product_name": "시금치/시금치",
+      "unit": "100g",
+      "price_latest": 1122,
+      "price_day_ago": 1082,
+      "latest_date": "2026-12-02"
+    },
+    {
+      "source": "kamis.or.kr",
+      "source_id": "200:301:상추/적",
+      "category": "채소류",
+      "product_name": "상추/적",
+      "unit": "100g",
+      "price_latest": 1161,
+      "price_day_ago": 1162,
+      "latest_date": "2026-12-02"
+    },
+    {
+      "source": "kamis.or.kr",
+      "source_id": "200:303:상추/청",
+      "category": "채소류",
+      "product_name": "상추/청",
+      "unit": "100g",
+      "price_latest": 1134,
+      "price_day_ago": 1137,
+      "latest_date": "2026-12-02"
+    },
+    {
+      "source": "kamis.or.kr",
+      "source_id": "200:305:얼갈이배추/얼갈이배추",
+      "category": "채소류",
+      "product_name": "얼갈이배추/얼갈이배추",
+      "unit": "1kg",
+      "price_latest": 2685,
+      "price_day_ago": 2644,
+      "latest_date": "2026-12-02"
+    },
+    {
+      "source": "kamis.or.kr",
+      "source_id": "200:682:갓/갓",
+      "category": "채소류",
+      "product_name": "갓/갓",
+      "unit": "1kg",
+      "price_latest": 3747,
+      "price_day_ago": 3813,
+      "latest_date": "2026-12-02"
+    },
+    {
+      "source": "kamis.or.kr",
+      "source_id": "200:307:수박/수박",
+      "category": "채소류",
+      "product_name": "수박/수박",
+      "unit": "1개",
+      "price_latest": 21305,
+      "price_day_ago": 21200,
+      "latest_date": "2026-12-02"
+    },
+    {
+      "source": "kamis.or.kr",
+      "source_id": "200:311:오이/가시계통",
+      "category": "채소류",
+      "product_name": "오이/가시계통",
+      "unit": "10개",
+      "price_latest": 13743,
+      "price_day_ago": 13790,
+      "latest_date": "2026-12-02"
+    },
+    {
+      "source": "kamis.or.kr",
+      "source_id": "200:313:오이/다다기계통",
+      "category": "채소류",
+      "product_name": "오이/다다기계통",
+      "unit": "10개",
+      "price_latest": 10830,
+      "price_day_ago": 10634,
+      "latest_date": "2026-12-02"
+    },
+    {
+      "source": "kamis.or.kr",
+      "source_id": "200:315:오이/취청",
+      "category": "채소류",
+      "product_name": "오이/취청",
+      "unit": "10개",
+      "price_latest": 16364,
+      "price_day_ago": 16188,
+      "latest_date": "2026-12-02"
+    },
+    {
+      "source": "kamis.or.kr",
+      "source_id": "200:317:호박/애호박",
+      "category": "채소류",
+      "product_name": "호박/애호박",
+      "unit": "1개",
+      "price_latest": 1711,
+      "price_day_ago": 1698,
+      "latest_date": "2026-12-02"
+    },
+    {
+      "source": "kamis.or.kr",
+      "source_id": "200:319:호박/쥬키니",
+      "category": "채소류",
+      "product_name": "호박/쥬키니",
+      "unit": "1개",
+      "price_latest": 2526,
+      "price_day_ago": 2526,
+      "latest_date": "2026-12-02"
+    },
+    {
+      "source": "kamis.or.kr",
+      "source_id": "200:371:가지/가지",
+      "category": "채소류",
+      "product_name": "가지/가지",
+      "unit": "3개",
+      "price_latest": 3220,
+      "price_day_ago": 3252,
+      "latest_date": "2026-12-02"
+    },
+    {
+      "source": "kamis.or.kr",
+      "source_id": "200:377:부추/부추",
+      "category": "채소류",
+      "product_name": "부추/부추",
+      "unit": "100g",
+      "price_latest": 950,
+      "price_day_ago": 934,
+      "latest_date": "2026-12-02"
+    },
+    {
+      "source": "kamis.or.kr",
+      "source_id": "200:321:토마토/토마토",
+      "category": "채소류",
+      "product_name": "토마토/토마토",
+      "unit": "1kg",
+      "price_latest": 4157,
+      "price_day_ago": 4099,
+      "latest_date": "2026-12-02"
+    },
+    {
+      "source": "kamis.or.kr",
+      "source_id": "200:323:딸기/설향",
+      "category": "채소류",
+      "product_name": "딸기/설향",
+      "unit": "500g",
+      "price_latest": 14448,
+      "price_day_ago": 14909,
+      "latest_date": "2026-12-02"
+    },
+    {
+      "source": "kamis.or.kr",
+      "source_id": "200:329:무/가을",
+      "category": "채소류",
+      "product_name": "무/가을",
+      "unit": "1개",
+      "price_latest": 1873,
+      "price_day_ago": 1894,
+      "latest_date": "2026-12-02"
+    },
+    {
+      "source": "kamis.or.kr",
+      "source_id": "200:335:당근/무세척(국산)",
+      "category": "채소류",
+      "product_name": "당근/무세척(국산)",
+      "unit": "1kg",
+      "price_latest": 4610,
+      "price_day_ago": 4611,
+      "latest_date": "2026-12-02"
+    },
+    {
+      "source": "kamis.or.kr",
+      "source_id": "200:339:열무/열무",
+      "category": "채소류",
+      "product_name": "열무/열무",
+      "unit": "1kg",
+      "price_latest": 2874,
+      "price_day_ago": 2884,
+      "latest_date": "2026-12-02"
+    },
+    {
+      "source": "kamis.or.kr",
+      "source_id": "200:341:건고추/화건",
+      "category": "채소류",
+      "product_name": "건고추/화건",
+      "unit": "600g",
+      "price_latest": 16979,
+      "price_day_ago": 16908,
+      "latest_date": "2026-12-02"
+    },
+    {
+      "source": "kamis.or.kr",
+      "source_id": "200:349:풋고추/풋고추(녹광 등)",
+      "category": "채소류",
+      "product_name": "풋고추/풋고추(녹광 등)",
+      "unit": "100g",
+      "price_latest": 1655,
+      "price_day_ago": 1657,
+      "latest_date": "2026-12-02"
+    },
+    {
+      "source": "kamis.or.kr",
+      "source_id": "200:351:풋고추/꽈리고추",
+      "category": "채소류",
+      "product_name": "풋고추/꽈리고추",
+      "unit": "100g",
+      "price_latest": 1542,
+      "price_day_ago": 1562,
+      "latest_date": "2026-12-02"
+    },
+    {
+      "source": "kamis.or.kr",
+      "source_id": "200:353:풋고추/청양고추",
+      "category": "채소류",
+      "product_name": "풋고추/청양고추",
+      "unit": "100g",
+      "price_latest": 1214,
+      "price_day_ago": 1213,
+      "latest_date": "2026-12-02"
+    },
+    {
+      "source": "kamis.or.kr",
+      "source_id": "200:1998:풋고추/오이맛고추",
+      "category": "채소류",
+      "product_name": "풋고추/오이맛고추",
+      "unit": "100g",
+      "price_latest": 1093,
+      "price_day_ago": 1078,
+      "latest_date": "2026-12-02"
+    },
+    {
+      "source": "kamis.or.kr",
+      "source_id": "200:355:붉은고추/붉은고추",
+      "category": "채소류",
+      "product_name": "붉은고추/붉은고추",
+      "unit": "100g",
+      "price_latest": 1977,
+      "price_day_ago": 1981,
+      "latest_date": "2026-12-02"
+    },
+    {
+      "source": "kamis.or.kr",
+      "source_id": "200:357:깐마늘(국산)/깐마늘(국산)",
+      "category": "채소류",
+      "product_name": "깐마늘(국산)/깐마늘(국산)",
+      "unit": "1kg",
+      "price_latest": 11864,
+      "price_day_ago": 11910,
+      "latest_date": "2026-12-02"
+    }
+  ],
+  "megamart_vs_kamis": [
+    {
+      "megamart_id": "14144899",
+      "megamart_name": "국내산 한돈 꽃 삼겹살(구이) (국내산) 600g",
+      "megamart_date": "2026-12-03",
+      "megamart_price_per_100g": 3300,
+      "chilled_state": "상품명 기준 확인",
+      "kamis_benchmark_name": "돼지/삼겹살",
+      "kamis_benchmark_price_per_100g": 2789,
+      "kamis_benchmark_date": "2026-12-01",
+      "diff_vs_kamis_pct": 18.3
+    },
+    {
+      "megamart_id": "03312834",
+      "megamart_name": "제주돼지 삼겹살 (국내산) 100g",
+      "megamart_date": "2026-12-03",
+      "megamart_price_per_100g": 5580,
+      "chilled_state": "상품명 기준 확인",
+      "kamis_benchmark_name": "돼지/삼겹살",
+      "kamis_benchmark_price_per_100g": 2789,
+      "kamis_benchmark_date": "2026-12-01",
+      "diff_vs_kamis_pct": 100.1
+    },
+    {
+      "megamart_id": "09003415",
+      "megamart_name": "지리산 흑돼지 삼겹살 (국내산) 100g",
+      "megamart_date": "2026-12-03",
+      "megamart_price_per_100g": 5580,
+      "chilled_state": "상품명 기준 확인",
+      "kamis_benchmark_name": "돼지/삼겹살",
+      "kamis_benchmark_price_per_100g": 2789,
+      "kamis_benchmark_date": "2026-12-01",
+      "diff_vs_kamis_pct": 100.1
+    },
+    {
+      "megamart_id": "05637010",
+      "megamart_name": "포크밸리 돼지 삼겹살 (국내산) 100g",
+      "megamart_date": "2026-12-03",
+      "megamart_price_per_100g": 4980,
+      "chilled_state": "상품명 기준 확인",
+      "kamis_benchmark_name": "돼지/삼겹살",
+      "kamis_benchmark_price_per_100g": 2789,
+      "kamis_benchmark_date": "2026-12-01",
+      "diff_vs_kamis_pct": 78.6
+    },
+    {
+      "megamart_id": "13757212",
+      "megamart_name": "한돈 냉장 삼겹살 (국내산) 100g",
+      "megamart_date": "2026-12-03",
+      "megamart_price_per_100g": 1490,
+      "chilled_state": "냉장",
+      "kamis_benchmark_name": "돼지/삼겹살",
+      "kamis_benchmark_price_per_100g": 2789,
+      "kamis_benchmark_date": "2026-12-01",
+      "diff_vs_kamis_pct": -46.6
+    },
+    {
+      "megamart_id": "13882167",
+      "megamart_name": "한돈 냉장 삼겹살 구이용 (국내산) 1kg",
+      "megamart_date": "2026-12-03",
+      "megamart_price_per_100g": 2480,
+      "chilled_state": "냉장",
+      "kamis_benchmark_name": "돼지/삼겹살",
+      "kamis_benchmark_price_per_100g": 2789,
+      "kamis_benchmark_date": "2026-12-01",
+      "diff_vs_kamis_pct": -11.1
+    },
+    {
+      "megamart_id": "02945378",
+      "megamart_name": "한우 등심 1++등급 구이용 (국내산) 100g",
+      "megamart_date": "2026-12-03",
+      "megamart_price_per_100g": 10980,
+      "chilled_state": "상품명 기준 확인",
+      "kamis_benchmark_name": "소/등심(1등급)",
+      "kamis_benchmark_price_per_100g": 12066,
+      "kamis_benchmark_date": "2026-12-01",
+      "diff_vs_kamis_pct": -9.0
+    },
+    {
+      "megamart_id": "09002746",
+      "megamart_name": "한우 등심 1+등급 구이용 (국내산) 100g",
+      "megamart_date": "2026-12-03",
+      "megamart_price_per_100g": 9980,
+      "chilled_state": "상품명 기준 확인",
+      "kamis_benchmark_name": "소/등심(1등급)",
+      "kamis_benchmark_price_per_100g": 12066,
+      "kamis_benchmark_date": "2026-12-01",
+      "diff_vs_kamis_pct": -17.3
+    },
+    {
+      "megamart_id": "01794939",
+      "megamart_name": "한우 등심 1등급 구이용 (국내산) 100g",
+      "megamart_date": "2026-12-03",
+      "megamart_price_per_100g": 12800,
+      "chilled_state": "상품명 기준 확인",
+      "kamis_benchmark_name": "소/등심(1등급)",
+      "kamis_benchmark_price_per_100g": 12066,
+      "kamis_benchmark_date": "2026-12-01",
+      "diff_vs_kamis_pct": 6.1
+    },
+    {
+      "megamart_id": "09005525",
+      "megamart_name": "한우 등심 스테이크용 1+등급 100g",
+      "megamart_date": "2026-12-03",
+      "megamart_price_per_100g": 9980,
+      "chilled_state": "상품명 기준 확인",
+      "kamis_benchmark_name": "소/등심(1등급)",
+      "kamis_benchmark_price_per_100g": 12066,
+      "kamis_benchmark_date": "2026-12-01",
+      "diff_vs_kamis_pct": -17.3
+    },
+    {
+      "megamart_id": "09002692",
+      "megamart_name": "한우 등심 스테이크용 1등급 (국내산) 100g",
+      "megamart_date": "2026-12-03",
+      "megamart_price_per_100g": 12800,
+      "chilled_state": "상품명 기준 확인",
+      "kamis_benchmark_name": "소/등심(1등급)",
+      "kamis_benchmark_price_per_100g": 12066,
+      "kamis_benchmark_date": "2026-12-01",
+      "diff_vs_kamis_pct": 6.1
+    }
+  ]
+}
