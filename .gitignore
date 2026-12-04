@@ -14,3 +14,4 @@ __pycache__/
 health_result.json
 screenshots/
 screenshots_test/
+data/admin/

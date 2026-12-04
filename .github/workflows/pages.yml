@@ -48,6 +48,15 @@ jobs:
           mkdir -p dist/history
           cp history/prices.csv dist/history/prices.csv
 
+      - name: 관리 화면(/admin) 상태 계산·포함
+        continue-on-error: true
+        run: |
+          python3 scripts/admin_status.py
+          mkdir -p dist/admin dist/data/admin dist/data/observability
+          cp admin/* dist/admin/
+          cp data/admin/*.json dist/data/admin/
+          cp data/observability/latest.json dist/data/observability/ || true
+
       - name: Setup Pages
         uses: actions/configure-pages@v5
 

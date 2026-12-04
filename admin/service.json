@@ -1,0 +1,83 @@
+{
+ "id": "meat",
+ "name": "렛츠미트",
+ "repo": "pyw31337/meat",
+ "site": "https://pyw31337.github.io/meat/",
+ "workflow_filter": "Price Monitor|Health|Deploy",
+ "datasets": [
+  {
+   "id": "prices",
+   "label": "메가마트 가격 기록(prices.csv)",
+   "paths": [
+    "history/prices.csv"
+   ],
+   "count": "csv",
+   "cadence_hours": 12,
+   "kpi": true,
+   "kpi_label": "가격 기록",
+   "unit": "건"
+  },
+  {
+   "id": "kamis",
+   "label": "KAMIS 소매가 기준표",
+   "paths": [
+    "data/kamis_benchmark.json"
+   ],
+   "count": "none",
+   "cadence_hours": 36
+  },
+  {
+   "id": "analytics",
+   "label": "통합 분석(상품)",
+   "paths": [
+    "data/integrated_meat_analytics.json"
+   ],
+   "count": "path:products",
+   "cadence_hours": 36,
+   "kpi": true,
+   "kpi_label": "분석 상품",
+   "unit": "개"
+  }
+ ],
+ "kpis": [
+  {
+   "key": "kamis_rows",
+   "label": "KAMIS 소매 행",
+   "from": "counts.kamis_retail_rows",
+   "unit": "건"
+  },
+  {
+   "key": "increment",
+   "label": "오늘 늘어난 기록",
+   "from": "counts.increment",
+   "unit": "건"
+  }
+ ],
+ "storage": {
+  "limit_bytes": 1000000000,
+  "groups": [
+   {
+    "label": "가격 기록",
+    "paths": [
+     "history/**"
+    ]
+   },
+   {
+    "label": "분석·기준표",
+    "paths": [
+     "data/*.json"
+    ]
+   },
+   {
+    "label": "화면 소스",
+    "paths": [
+     "src/**"
+    ]
+   }
+  ]
+ },
+ "links": {
+  "docs": "https://github.com/pyw31337/meat/blob/main/README.md"
+ },
+ "feeds": []
+}
