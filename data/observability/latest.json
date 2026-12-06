@@ -1,7 +1,7 @@
 {
   "schema": "lets_observability_v1",
-  "run_id": "meat-20261206T070214Z",
-  "observed_at": "2026-12-06T07:02:14.477314+00:00",
+  "run_id": "meat-20261206T110245Z",
+  "observed_at": "2026-12-06T11:02:45.664301+00:00",
   "service_id": "meat",
   "source": "megamart + kamis.or.kr",
   "stages": {
