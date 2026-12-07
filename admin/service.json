@@ -23,8 +23,11 @@
    "paths": [
     "data/kamis_benchmark.json"
    ],
-   "count": "none",
-   "cadence_hours": 36
+   "count": "path:livestock_benchmarks+produce_benchmarks+megamart_vs_kamis",
+   "cadence_hours": 36,
+   "kpi": true,
+   "kpi_label": "KAMIS 기준 행",
+   "unit": "건"
   },
   {
    "id": "analytics",
