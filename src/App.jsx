@@ -424,7 +424,7 @@ function NotificationDialog({ products, onClose }) {
 
       if (matchingProducts.length) {
         const item = matchingProducts[0];
-        await registration.showNotification('미트 트래커 가격 조건 충족', {
+        await registration.showNotification('렛츠미트 가격 조건 충족', {
           body: `${shortName(item.name)} ${number.format(productStats(item).latest.price)}원 / 100g`,
           icon: './pwa-192.png',
           badge: './favicon-object.png',
@@ -561,7 +561,7 @@ export default function App() {
 
   const shareDashboard = async () => {
     const shareData = {
-      title: '미트 트래커',
+      title: '렛츠미트',
       text: '한우 등심과 삼겹살의 100g당 가격 추이를 확인하세요.',
       url: window.location.href,
     };
@@ -601,9 +601,9 @@ export default function App() {
   return (
     <main className="page-shell">
       <header className="masthead">
-        <a className="brand" href="./" aria-label="미트 트래커 첫 화면">
+        <a className="brand" href="./" aria-label="렛츠미트 첫 화면">
           <span className="brand-mark"><MeatIcon /></span>
-          <span><small>한우·삼겹살 가격 기록</small><strong>미트 트래커</strong></span>
+          <span><small>한우·삼겹살 가격 기록</small><strong>렛츠미트</strong></span>
         </a>
         <div className="header-utilities">
           <div className="data-status"><span className="live-dot" />마지막 수집 <strong>{formatDate(dataEndDate, { year: 'numeric', month: 'long', day: 'numeric' })}</strong></div>
