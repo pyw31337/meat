@@ -196,7 +196,7 @@ function ProductCard({ product, dataEndDate, isActive = false, onSelect, isSuppl
 
   const cardContents = <>
     <div className="product-topline">
-      <span className="product-type">{isSupplementary ? `NEW ${product.category === 'pork' ? 'PORK' : 'BEEF'}` : product.category === 'pork' ? 'PORK' : 'BEEF'}</span>
+      <span className="product-type">{isSupplementary ? `추가 · ${product.category === 'pork' ? '삼겹살' : '한우'}` : product.category === 'pork' ? '삼겹살' : '한우'}</span>
       {stats.staleDays > 0 && <span className="stale-badge">{stats.staleDays}일 전</span>}
     </div>
     <h3 title={product.name}>{shortName(product.name)}</h3>
@@ -341,7 +341,7 @@ function ChangeAnalysis({ products, dataEndDate }) {
   return (
     <section className="analysis-card card-surface" aria-labelledby="change-analysis-title">
       <div className="analysis-heading">
-        <div><p className="section-kicker">WEEKLY CHANGE</p><h2 id="change-analysis-title">최근 7회 기준 변동</h2></div>
+        <div><p className="section-kicker">변동</p><h2 id="change-analysis-title">최근 7회 기준 변동</h2></div>
         <p>마지막 가격과 7번째 이전 수집 가격을 비교합니다.</p>
       </div>
       <div className="change-list">
@@ -367,7 +367,7 @@ function CollectionTimeline({ observations, dataEndDate }) {
   return (
     <section className="collection-card card-surface" aria-labelledby="collection-title">
       <div className="analysis-heading">
-        <div><p className="section-kicker">COLLECTION COVERAGE</p><h2 id="collection-title">최근 14일 수집 현황</h2></div>
+        <div><p className="section-kicker">수집 현황</p><h2 id="collection-title">최근 14일 수집 현황</h2></div>
         <p>칸의 숫자는 해당 날짜에 기록된 가격군 수입니다.</p>
       </div>
       <div className="collection-days">
@@ -388,7 +388,7 @@ function SupplementaryProducts({ products, dataEndDate }) {
   if (!products.length) return null;
   return (
     <section className="supplementary-section" aria-labelledby="supplementary-title">
-      <div className="section-heading"><div><p className="section-kicker">ADDITIONAL OBSERVATIONS</p><h2 id="supplementary-title">추가 구성 상품</h2></div><p>기존 가격군과 동일 상품으로 단정할 수 없는 구성은 별도 카드로 수집합니다. 7회 이상의 이력이 쌓이면 변동 분석에도 포함합니다.</p></div>
+      <div className="section-heading"><div><p className="section-kicker">추가 상품</p><h2 id="supplementary-title">추가 구성 상품</h2></div><p>기존 가격군과 동일 상품으로 단정할 수 없는 구성은 별도 카드로 수집합니다. 7회 이상의 이력이 쌓이면 변동 분석에도 포함합니다.</p></div>
       <div className="product-grid supplementary-grid">
         {products.sort((a, b) => productStats(a, dataEndDate).latest.price - productStats(b, dataEndDate).latest.price).map((product) => <ProductCard key={product.productId} product={product} dataEndDate={dataEndDate} isSupplementary />)}
       </div>
@@ -464,7 +464,7 @@ function NotificationDialog({ products, onClose }) {
       <section className="notification-dialog" role="dialog" aria-modal="true" aria-labelledby="notification-title">
         <button type="button" className="dialog-close" onClick={onClose} aria-label="알림 설정 닫기"><CloseIcon /></button>
         <div className="dialog-icon"><BellIcon /></div>
-        <p className="section-kicker">PRICE ALERT</p>
+        <p className="section-kicker">가격 알림</p>
         <h2 id="notification-title">가격 알림 설정</h2>
         <p>삼겹살은 <strong>100g당 1,700원 이하</strong>, 한우는 <strong>100g당 7,000원 이하</strong>일 때 알림을 받습니다.</p>
         <div className="notification-status"><span>{hasPushServer ? '발송 서버 연결됨' : '발송 서버 연결 필요'}</span><b>{matchingProducts.length ? `현재 ${matchingProducts.length}개 상품이 조건을 충족했습니다.` : '현재 조건을 충족한 상품이 없습니다.'}</b></div>
@@ -603,7 +603,7 @@ export default function App() {
       <header className="masthead">
         <a className="brand" href="./" aria-label="미트 트래커 첫 화면">
           <span className="brand-mark"><MeatIcon /></span>
-          <span><small>MEAT TRACKER · PRICE WATCH</small><strong>미트 트래커</strong></span>
+          <span><small>한우·삼겹살 가격 기록</small><strong>미트 트래커</strong></span>
         </a>
         <div className="header-utilities">
           <div className="data-status"><span className="live-dot" />마지막 수집 <strong>{formatDate(dataEndDate, { year: 'numeric', month: 'long', day: 'numeric' })}</strong></div>
@@ -618,7 +618,7 @@ export default function App() {
 
       <section className="page-intro">
         <div>
-          <p className="eyebrow">MEAT TRACKER · UNIT PRICE</p>
+          <p className="eyebrow">100g 단가 기록</p>
           <h1>한우·삼겹살 가격 추이</h1>
           <p>메가마트 공개 판매가를 상품별로 분리해 100g 단가로 환산한 일별 기록입니다.</p>
         </div>
@@ -648,7 +648,7 @@ export default function App() {
 
       <section className="hero-chart card-surface">
         <div className="chart-heading">
-          <div><p className="section-kicker">PRICE TREND</p><h2>{category === 'all' ? '전체 상품 흐름' : category === 'beef' ? '한우 등심 흐름' : '국내산 삼겹살 흐름'}</h2></div>
+          <div><p className="section-kicker">가격 추이</p><h2>{category === 'all' ? '전체 상품 흐름' : category === 'beef' ? '한우 등심 흐름' : '국내산 삼겹살 흐름'}</h2></div>
           <div className="legend" aria-label="그래프 범례"><span><i className="legend-dot beef" />한우</span><span><i className="legend-dot pork" />삼겹살</span></div>
         </div>
         <PriceChart series={currentSeries} selectedProduct={selectedProduct} onPoint={setHoveredPoint} />
@@ -657,7 +657,7 @@ export default function App() {
       </section>
 
       <section className="product-section">
-        <div className="section-heading"><div><p className="section-kicker">LATEST OBSERVATIONS</p><h2>상품별 가격 기록</h2></div></div>
+        <div className="section-heading"><div><p className="section-kicker">최근 기록</p><h2>상품별 가격 기록</h2></div></div>
         <div className="product-grid">
           {visibleProducts.map((product) => <ProductCard key={product.productId} product={product} dataEndDate={dataEndDate} isActive={selectedProduct === product.productId} onSelect={() => setSelectedProduct((active) => active === product.productId ? null : product.productId)} />)}
         </div>

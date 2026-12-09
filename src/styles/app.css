@@ -10,7 +10,7 @@
 
 * { box-sizing: border-box; }
 html { min-width: 320px; background: #f4f6f8; }
-body { min-width: 320px; min-height: 100vh; min-height: 100dvh; margin: 0; padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); background: #f4f6f8; }
+body { word-break: keep-all; overflow-wrap: break-word; min-width: 320px; min-height: 100vh; min-height: 100dvh; margin: 0; padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); background: #f4f6f8; }
 #root { min-height: 100vh; min-height: 100dvh; }
 button, a { font: inherit; }
 button { color: inherit; }
@@ -115,3 +115,9 @@ footer { display: flex; justify-content: space-between; gap: 16px; padding-top: 
 :where(.lds-chip, .lds-badge, .chip, .badge) { font-variant-numeric: tabular-nums; }
 
 .state-retry { justify-self: center; min-height: 44px; margin-top: 8px; padding: 0 22px; border: 0; border-radius: 12px; background: #1b2733; color: #fff; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+
+/* 2단계: 한글 라벨은 자간을 좁히고, 분류 탭 글자가 두 줄로 쪼개지지 않게 */
+.brand small, .section-kicker, .eyebrow { letter-spacing: .02em; }
+.product-type { letter-spacing: 0; }
+.segmented button { white-space: nowrap; }
+@media (pointer: coarse) { .segmented button { min-height: 44px; } }
