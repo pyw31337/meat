@@ -479,6 +479,8 @@ function NotificationDialog({ products, onClose }) {
 export default function App() {
   const [observations, setObservations] = useState([]);
   const [error, setError] = useState('');
+  const [loaded, setLoaded] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
   const [rangeDays, setRangeDays] = useState(90);
   const [unit, setUnit] = useState('day');
   const [category, setCategory] = useState('all');
@@ -489,15 +491,34 @@ export default function App() {
 
   useEffect(() => {
     let cancelled = false;
-    fetch('./history/prices.csv', { cache: 'no-store' })
+    // 15초 제한: 응답이 없으면 끝나지 않는 로딩 대신 오류 화면(다시 시도)으로 넘어간다.
+    const controller = typeof AbortController === 'function' ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort(), 15000) : 0;
+    setError('');
+    setLoaded(false);
+    fetch('./history/prices.csv', { cache: 'no-store', signal: controller ? controller.signal : undefined })
       .then((response) => {
-        if (!response.ok) throw new Error('가격 기록을 불러오지 못했습니다.');
+        if (!response.ok) throw Object.assign(new Error('http'), { kind: 'http' });
         return response.text();
       })
-      .then((text) => { if (!cancelled) setObservations(parseObservations(text)); })
-      .catch((loadError) => { if (!cancelled) setError(loadError.message); });
-    return () => { cancelled = true; };
-  }, []);
+      .then((text) => {
+        if (cancelled) return;
+        const rows = parseObservations(text);
+        setObservations(rows);
+        setLoaded(true);
+        const last = latestDate(rows);
+        if (last) { try { localStorage.setItem('meat.lastData', String(last)); } catch { /* ignore */ } }
+      })
+      .catch((loadError) => {
+        if (cancelled) return;
+        const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
+        setError(offline ? '인터넷 연결이 끊겨 있습니다. 연결을 확인한 뒤 다시 시도해 주세요.'
+          : loadError?.name === 'AbortError' ? '응답이 너무 늦어 불러오기를 멈췄습니다. 잠시 후 다시 시도해 주세요.'
+          : '일시적인 네트워크 문제일 수 있습니다. 잠시 후 다시 시도해 주세요.');
+      })
+      .finally(() => clearTimeout(timer));
+    return () => { cancelled = true; clearTimeout(timer); };
+  }, [reloadKey]);
 
   const dataEndDate = useMemo(() => latestDate(observations), [observations]);
   const products = useMemo(() => getProductSeries(observations), [observations]);
@@ -562,8 +583,20 @@ export default function App() {
     }
   };
 
-  if (error) return <main className="state-screen"><p>데이터를 불러오지 못했습니다.</p><span>{error}</span></main>;
-  if (!observations.length) return <main className="state-screen"><div className="loading-orb" /><p>가격 기록을 불러오는 중입니다</p></main>;
+  if (error) {
+    let lastSeen = '';
+    try { lastSeen = localStorage.getItem('meat.lastData') || ''; } catch { /* ignore */ }
+    return (
+      <main className="state-screen" role="alert">
+        <p>가격 기록을 불러오지 못했습니다</p>
+        <span>{error}</span>
+        {lastSeen && <span>마지막으로 확인된 가격 기록: {/^\d{4}-\d{2}-\d{2}$/.test(lastSeen) ? lastSeen.replace(/-/g, '.') : lastSeen}</span>}
+        <button type="button" className="state-retry" onClick={() => setReloadKey((k) => k + 1)}>다시 시도</button>
+      </main>
+    );
+  }
+  if (!loaded) return <main className="state-screen" role="status"><div className="loading-orb" /><p>가격 기록을 불러오는 중입니다</p></main>;
+  if (!observations.length) return <main className="state-screen"><p>아직 쌓인 가격 기록이 없습니다</p><span>수집이 시작되면 이 화면에 상품별 가격이 표시됩니다.</span></main>;
 
   return (
     <main className="page-shell">
