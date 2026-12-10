@@ -486,7 +486,79 @@ function Tip({ text, label = '자세히 보기', align = '' }) {
   );
 }
 
+
+/* ⓘ 말풍선 — body에 붙는 position:fixed 요소로 그려 고정 헤더·하단 메뉴에 가리지 않고,
+   화면 아래 공간이 모자라면 위로 뒤집힌다(js/lds-tip.js와 같은 규칙). */
+function useTooltips() {
+  useEffect(() => {
+    const Z = 2147483000, MARGIN = 10, GAP = 9;
+    const bubble = document.createElement('div');
+    bubble.className = 'lds-tip-bubble';
+    bubble.setAttribute('role', 'tooltip');
+    document.body.appendChild(bubble);
+    let openFor = null;
+    const place = (el) => {
+      const tip = el.getAttribute('data-tip') || '';
+      if (!tip) return hide();
+      bubble.textContent = tip;
+      bubble.classList.add('on');
+      const r = el.getBoundingClientRect();
+      const vw = window.innerWidth, vh = window.innerHeight;
+      const bw = bubble.offsetWidth, bh = bubble.offsetHeight;
+      const below = r.top < bh + GAP + MARGIN;
+      let top = below ? r.bottom + GAP : r.top - GAP - bh;
+      let left = r.left + r.width / 2 - bw / 2;
+      left = Math.max(MARGIN, Math.min(left, vw - bw - MARGIN));
+      if (top + bh > vh - MARGIN) top = Math.max(MARGIN, vh - MARGIN - bh);
+      if (top < MARGIN) top = MARGIN;
+      bubble.style.left = `${Math.round(left)}px`;
+      bubble.style.top = `${Math.round(top)}px`;
+      bubble.style.zIndex = String(Z);
+      openFor = el;
+      el.setAttribute('aria-expanded', 'true');
+    };
+    const hide = () => { bubble.classList.remove('on'); if (openFor) { openFor.setAttribute('aria-expanded', 'false'); openFor = null; } };
+    const target = (e) => (e.target && e.target.closest ? e.target.closest('.lds-i') : null);
+    const onClick = (e) => {
+      const t = target(e);
+      if (!t) { if (openFor) { openFor.classList.remove('open'); hide(); } return; }
+      e.preventDefault();
+      const wasOpen = t.classList.contains('open');
+      if (openFor) openFor.classList.remove('open');
+      if (wasOpen) { hide(); return; }
+      t.classList.add('open');
+      place(t);
+    };
+    const onOver = (e) => { const t = target(e); if (t) place(t); };
+    const onOut = (e) => { const t = target(e); if (t && !t.classList.contains('open')) hide(); };
+    const onFocusIn = (e) => { const t = target(e); if (t) place(t); };
+    const onFocusOut = (e) => { const t = target(e); if (t && !t.classList.contains('open')) hide(); };
+    const onKey = (e) => { if (e.key === 'Escape' && openFor) { const t = openFor; t.classList.remove('open'); hide(); t.focus(); } };
+    const onScroll = () => { if (openFor) place(openFor); };
+    document.addEventListener('click', onClick, true);
+    document.addEventListener('mouseover', onOver);
+    document.addEventListener('mouseout', onOut);
+    document.addEventListener('focusin', onFocusIn);
+    document.addEventListener('focusout', onFocusOut);
+    document.addEventListener('keydown', onKey);
+    window.addEventListener('scroll', onScroll, true);
+    window.addEventListener('resize', onScroll);
+    return () => {
+      document.removeEventListener('click', onClick, true);
+      document.removeEventListener('mouseover', onOver);
+      document.removeEventListener('mouseout', onOut);
+      document.removeEventListener('focusin', onFocusIn);
+      document.removeEventListener('focusout', onFocusOut);
+      document.removeEventListener('keydown', onKey);
+      window.removeEventListener('scroll', onScroll, true);
+      window.removeEventListener('resize', onScroll);
+      bubble.remove();
+    };
+  }, []);
+}
+
 export default function App() {
+  useTooltips();
   const [observations, setObservations] = useState([]);
   const [error, setError] = useState('');
   const [loaded, setLoaded] = useState(false);
