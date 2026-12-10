@@ -467,7 +467,7 @@ function NotificationDialog({ products, onClose }) {
         <p className="section-kicker">가격 알림</p>
         <h2 id="notification-title">가격 알림 설정</h2>
         <p>삼겹살은 <strong>100g당 1,700원 이하</strong>, 한우는 <strong>100g당 7,000원 이하</strong>일 때 알림을 받습니다.</p>
-        <div className="notification-status"><span>{hasPushServer ? '발송 서버 연결됨' : '발송 서버 연결 필요'}</span><b>{matchingProducts.length ? `현재 ${matchingProducts.length}개 상품이 조건을 충족했습니다.` : '현재 조건을 충족한 상품이 없습니다.'}</b></div>
+        <div className="notification-status"><span>{hasPushServer ? '발송 서버 연결됨' : '발송 서버 연결 필요'}</span><b>{matchingProducts.length ? `현재 ${matchingProducts.length}개 상품이 조건을 충족했습니다.` : '현재 조건을 충족한 상품이 없습니다. 아직 목표 가격에 도달한 상품이 없어요. 알림을 설정해 두면 조건에 맞을 때 알려드려요.'}</b></div>
         <button type="button" className="notification-enable" onClick={enableNotifications} disabled={isWorking}>{isWorking ? '알림 설정 중…' : '이 기기 알림 설정'}</button>
         <p className="notification-help">iPhone/iPad에서는 Safari에서 ‘홈 화면에 추가’로 설치한 뒤 앱 안에서 알림을 설정할 수 있습니다.</p>
         {status && <p className="notification-message" role="status">{status}</p>}
@@ -521,6 +521,9 @@ export default function App() {
   }, [reloadKey]);
 
   const dataEndDate = useMemo(() => latestDate(observations), [observations]);
+  // 저장소 자체 SLA가 없어 7일을 오래됨 기준으로 쓴다. 기준일은 history/prices.csv의 마지막 날짜(dataEndDate)다.
+  const DATA_STALE_AFTER_DAYS = 7;
+  const dataAgeDays = useMemo(() => (dataEndDate ? Math.max(0, Math.round((Date.now() - new Date(`${dataEndDate}T12:00:00Z`).getTime()) / 86_400_000)) : 0), [dataEndDate]);
   const products = useMemo(() => getProductSeries(observations), [observations]);
   // A card is a current store listing, not an archive entry.  Products that
   // disappeared from the newest collection run stay in the CSV history but
@@ -614,13 +617,18 @@ export default function App() {
           </div>
         </div>
       </header>
+      {dataAgeDays > DATA_STALE_AFTER_DAYS && (
+        <p role="status" style={{ margin: '0 0 4px', padding: '10px 14px', borderRadius: 10, border: '1px solid #f0d9a0', background: '#fff8e6', color: '#7a5b12', fontSize: 13, lineHeight: 1.5 }}>
+          오래된 데이터입니다. 마지막 수집 {formatDate(dataEndDate, { year: 'numeric', month: 'long', day: 'numeric' })} 이후 갱신이 멈췄을 수 있어요. 메가마트에서 직접 가격을 확인해 주세요.
+        </p>
+      )}
       {shareMessage && <div className="share-toast" role="status">{shareMessage}</div>}
 
       <section className="page-intro">
         <div>
           <p className="eyebrow">100g 단가 기록</p>
           <h1>한우·삼겹살 가격 추이</h1>
-          <p>메가마트 공개 판매가를 상품별로 분리해 100g 단가로 환산한 일별 기록입니다.</p>
+          <p>메가마트 공개 판매가를 상품별로 분리해 100g 단가로 환산한 일별 기록입니다. 상품을 골라 가격 흐름을 보고, 원하는 가격이 되면 알림을 받아 보세요.</p>
         </div>
         <dl className="method-note">
           <div><dt>기록 기준</dt><dd>상품별 1일 1개 가격</dd></div>
