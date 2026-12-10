@@ -476,6 +476,16 @@ function NotificationDialog({ products, onClose }) {
   );
 }
 
+/* ⓘ — 상시 출처·설명·수집일자 문구 대신 누르면 열리는 정보.
+   데스크톱 롤오버, 키보드 포커스, 손가락 탭 모두 동작한다. */
+function Tip({ text, label = '자세히 보기', align = '' }) {
+  return (
+    <button type="button" className={`lds-i${align ? ` tip-${align}` : ''}`} aria-label={label} aria-expanded="false" data-tip={text}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 11v5.5" /><circle cx="12" cy="7.7" r=".9" fill="currentColor" stroke="none" /></svg>
+    </button>
+  );
+}
+
 export default function App() {
   const [observations, setObservations] = useState([]);
   const [error, setError] = useState('');
@@ -609,7 +619,7 @@ export default function App() {
           <span><small>한우·삼겹살 가격 기록</small><strong>렛츠미트</strong></span>
         </a>
         <div className="header-utilities">
-          <div className="data-status"><span className="live-dot" />마지막 수집 <strong>{formatDate(dataEndDate, { year: 'numeric', month: 'long', day: 'numeric' })}</strong></div>
+          <div className="data-status"><span className="live-dot" /><Tip text={`메가마트 공개 판매가를 매일 수집합니다 · 마지막 수집 ${formatDate(dataEndDate, { year: 'numeric', month: 'long', day: 'numeric' })} · 상품별 1일 1개 가격을 100g 단위로 환산`} label="자료 기준과 수집일" align="r" /></div>
           <div className="header-actions" aria-label="서비스 도구">
             <a className="header-action megamart-action" href="https://www.megamart.com/" target="_blank" rel="noreferrer"><ExternalIcon />메가마트 가기</a>
             <button type="button" className="header-action" onClick={shareDashboard}><ShareIcon />공유</button>
@@ -628,13 +638,10 @@ export default function App() {
         <div>
           <p className="eyebrow">100g 단가 기록</p>
           <h1>한우·삼겹살 가격 추이</h1>
-          <p>메가마트 공개 판매가를 상품별로 분리해 100g 단가로 환산한 일별 기록입니다. 상품을 골라 가격 흐름을 보고, 원하는 가격이 되면 알림을 받아 보세요.</p>
         </div>
-        <dl className="method-note">
-          <div><dt>기록 기준</dt><dd>상품별 1일 1개 가격</dd></div>
-          <div><dt>표시 단위</dt><dd>원 / 100g</dd></div>
-          <div><dt>그래프 공백</dt><dd>수집 기록이 없는 날짜</dd></div>
-        </dl>
+        <div className="method-tip">
+          <Tip text={'메가마트 공개 판매가를 상품별로 분리해 100g 단가로 환산한 일별 기록입니다. 기록 기준은 상품별 1일 1개 가격, 표시 단위는 원/100g이고, 그래프의 공백은 수집 기록이 없는 날짜입니다.'} label="기록 기준과 단위" align="r" />
+        </div>
       </section>
 
       <section className="overview-grid" aria-label="가격 기록 요약">
@@ -660,7 +667,7 @@ export default function App() {
           <div className="legend" aria-label="그래프 범례"><span><i className="legend-dot beef" />한우</span><span><i className="legend-dot pork" />삼겹살</span></div>
         </div>
         <PriceChart series={currentSeries} selectedProduct={selectedProduct} onPoint={setHoveredPoint} />
-        <div className="chart-footnote"><span>가격 단위: 원 / 100g · 기록이 없는 날짜는 선으로 연결하지 않습니다.</span><span>{currentSeries.keys.length}개 기간 · 상품 클릭 시 강조</span></div>
+        <div className="chart-footnote"><Tip text="가격 단위는 원/100g이고, 기록이 없는 날짜는 선으로 연결하지 않습니다. 상품을 누르면 그 상품이 강조됩니다." label="그래프 읽는 법" align="r" /><span>{currentSeries.keys.length}개 기간</span></div>
         {hoveredPoint && <div className={`chart-tooltip is-${hoveredPoint.placement}`} style={{ left: hoveredPoint.anchorX, top: hoveredPoint.anchorY }}><strong>{shortName(hoveredPoint.product.name)}</strong><span>{formatChartLabel(hoveredPoint.key, unit)} · {number.format(hoveredPoint.value)}원</span></div>}
       </section>
 
@@ -678,7 +685,7 @@ export default function App() {
         <CollectionTimeline observations={observations} dataEndDate={dataEndDate} />
       </section>
 
-      <footer><span>가격은 매일 수집된 공개 판매가를 100g 단위로 환산합니다.</span><a href="https://github.com/pyw31337/meat" target="_blank" rel="noreferrer">데이터와 수집 방식 보기 ↗</a></footer>
+      <footer><span>렛츠미트</span><a href="https://github.com/pyw31337/meat" target="_blank" rel="noreferrer">데이터와 수집 방식 보기 ↗</a></footer>
       {isNotificationDialogOpen && <NotificationDialog products={coreProducts} onClose={() => setIsNotificationDialogOpen(false)} />}
     </main>
   );
