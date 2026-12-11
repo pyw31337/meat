@@ -342,7 +342,7 @@ function ChangeAnalysis({ products, dataEndDate }) {
     <section className="analysis-card card-surface" aria-labelledby="change-analysis-title">
       <div className="analysis-heading">
         <div><p className="section-kicker">변동</p><h2 id="change-analysis-title">최근 7회 기준 변동</h2></div>
-        <p>마지막 가격과 7번째 이전 수집 가격을 비교합니다.</p>
+        <Tip text="마지막 가격과 7번째 이전 수집 가격을 비교합니다." label="변동 기준" />
       </div>
       <div className="change-list">
         {rows.map(({ product, stats }) => {
@@ -368,7 +368,7 @@ function CollectionTimeline({ observations, dataEndDate }) {
     <section className="collection-card card-surface" aria-labelledby="collection-title">
       <div className="analysis-heading">
         <div><p className="section-kicker">수집 현황</p><h2 id="collection-title">최근 14일 수집 현황</h2></div>
-        <p>칸의 숫자는 해당 날짜에 기록된 가격군 수입니다.</p>
+        <Tip text="칸의 숫자는 해당 날짜에 기록된 가격군 수입니다." label="수집 현황 기준" />
       </div>
       <div className="collection-days">
         {dates.map((date) => {
@@ -388,7 +388,7 @@ function SupplementaryProducts({ products, dataEndDate }) {
   if (!products.length) return null;
   return (
     <section className="supplementary-section" aria-labelledby="supplementary-title">
-      <div className="section-heading"><div><p className="section-kicker">추가 상품</p><h2 id="supplementary-title">추가 구성 상품</h2></div><p>기존 가격군과 동일 상품으로 단정할 수 없는 구성은 별도 카드로 수집합니다. 7회 이상의 이력이 쌓이면 변동 분석에도 포함합니다.</p></div>
+      <div className="section-heading"><div><p className="section-kicker">추가 상품</p><h2 id="supplementary-title">추가 구성 상품</h2></div><Tip text="기존 가격군과 동일 상품으로 단정할 수 없는 구성은 별도 카드로 수집합니다. 7회 이상의 이력이 쌓이면 변동 분석에도 포함합니다." label="추가 상품 기준" /></div>
       <div className="product-grid supplementary-grid">
         {products.sort((a, b) => productStats(a, dataEndDate).latest.price - productStats(b, dataEndDate).latest.price).map((product) => <ProductCard key={product.productId} product={product} dataEndDate={dataEndDate} isSupplementary />)}
       </div>
@@ -701,7 +701,7 @@ export default function App() {
       </header>
       {dataAgeDays > DATA_STALE_AFTER_DAYS && (
         <p role="status" style={{ margin: '0 0 4px', padding: '10px 14px', borderRadius: 10, border: '1px solid #f0d9a0', background: '#fff8e6', color: '#7a5b12', fontSize: 13, lineHeight: 1.5 }}>
-          오래된 데이터입니다. 마지막 수집 {formatDate(dataEndDate, { year: 'numeric', month: 'long', day: 'numeric' })} 이후 갱신이 멈췄을 수 있어요. 메가마트에서 직접 가격을 확인해 주세요.
+          오래된 데이터입니다. 메가마트에서 직접 가격을 확인해 주세요. <Tip text={`7일 넘게 갱신이 없으면 오래된 데이터로 표시합니다. 마지막 수집 ${formatDate(dataEndDate, { year: 'numeric', month: 'long', day: 'numeric' })} 기준입니다.`} label="오래된 데이터 기준" />
         </p>
       )}
       {shareMessage && <div className="share-toast" role="status">{shareMessage}</div>}
@@ -718,8 +718,8 @@ export default function App() {
 
       <section className="overview-grid" aria-label="가격 기록 요약">
         <article><span>비교 상품군</span><strong>{coreProducts.length}<small>개</small></strong><p>한우 {overview.beefCount}개 · 삼겹살 {overview.porkCount}개 {overview.supplementaryCount ? `· 추가 ${overview.supplementaryCount}개` : ''}</p></article>
-        <article><span>최근 관측 가격군</span><strong>{overview.latestCount}<small>개</small></strong><p>{formatDate(dataEndDate, { month: 'long', day: 'numeric' })}에 기록된 가격군</p></article>
-        <article><span>최근 7일 기록</span><strong>{overview.recordedDays}<small> / 7일</small></strong><p>기록된 날짜만 선으로 표시합니다</p></article>
+        <article><span>최근 관측 가격군</span><strong>{overview.latestCount}<small>개</small></strong></article>
+        <article><span>최근 7일 기록</span><strong>{overview.recordedDays}<small> / 7일</small></strong></article>
         <article><span>최근 7회 가격 변동</span><strong className="movement"><b>↑ {overview.rising}</b><b>↓ {overview.falling}</b></strong><p>비교 가능한 상품 기준</p></article>
       </section>
 
