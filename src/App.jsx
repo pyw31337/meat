@@ -693,9 +693,9 @@ export default function App() {
         <div className="header-utilities">
           <div className="data-status"><span className="live-dot" /><Tip text={`메가마트 공개 판매가를 매일 수집합니다 · 마지막 수집 ${formatDate(dataEndDate, { year: 'numeric', month: 'long', day: 'numeric' })} · 상품별 1일 1개 가격을 100g 단위로 환산`} label="자료 기준과 수집일" align="r" /></div>
           <div className="header-actions" aria-label="서비스 도구">
-            <a className="header-action megamart-action" href="https://www.megamart.com/" target="_blank" rel="noreferrer"><ExternalIcon />메가마트 가기</a>
             <button type="button" className="header-action" onClick={shareDashboard}><ShareIcon />공유</button>
             <button type="button" className="header-action" onClick={() => setIsNotificationDialogOpen(true)}><BellIcon />알림 설정</button>
+            <a className="header-action megamart-action" href="https://www.megamart.com/" target="_blank" rel="noreferrer"><ExternalIcon />메가마트 가기</a>
           </div>
         </div>
       </header>
@@ -757,7 +757,7 @@ export default function App() {
         <CollectionTimeline observations={observations} dataEndDate={dataEndDate} />
       </section>
 
-      <footer><span>렛츠미트</span><a href="https://github.com/pyw31337/meat" target="_blank" rel="noreferrer">데이터와 수집 방식 보기 ↗</a></footer>
+      <footer><span>렛츠미트</span><div className="footer-links"><a href="https://pyw31337.github.io/lets/">렛츠 허브로 돌아가기</a><a href="https://github.com/pyw31337/meat" target="_blank" rel="noreferrer">데이터와 수집 방식 보기 ↗</a></div></footer>
       {isNotificationDialogOpen && <NotificationDialog products={coreProducts} onClose={() => setIsNotificationDialogOpen(false)} />}
     </main>
   );
