@@ -147,3 +147,46 @@ footer .footer-links { display: flex; gap: 16px; flex-wrap: wrap; }
   opacity: 0; visibility: hidden; pointer-events: none;
   transition: opacity .12s ease, visibility .12s ease; }
 .lds-tip-bubble.on { opacity: 1; visibility: visible; }
+
+/* 렛츠미트 320px P1/P2 수정 — append-only overrides for src/styles/app.css
+   기준: main e67307e (2026-12-11), 재대조 2026-12-11 18:15 KST.
+   적용: 이 파일 전체를 app.css 맨 끝에 그대로 붙인다. 같은 선택자·같은
+   특이성이라 뒤에 오는 규칙이 이긴다. 실제 320px 렌더링이 아니라 CSS 규칙 +
+   수치 계산으로 검증했음을 전제로 한다. */
+
+/* --- ME-P1-1 + ME-P2-1: 320px 헤더 버튼 3개 그리드 (390px 이하) ---
+   현재: grid-template-columns: 1.38fr .8fr 1fr, 버튼 padding 7px 5px.
+   320px(.page-shell 296px) 열 너비: 공유 124.1 / 알림 설정 71.9 / 메가마트 가기 89.9px.
+   내용 산술(10px 기준 한글 약 10px/자, 아이콘 13px·메가마트 12px, 간격 4px):
+   "알림 설정" 13+4+50+10 = 77px > 71.9px (약 5px 삐져나옴),
+   "메가마트 가기" 70+12+4+10 = 96px(보수적 산술; 리뷰 산술 87px) > 89.9px.
+   수정: 세 번째 열에 1.1fr을 주고 좌우 패딩을 4px로 줄인다.
+   수정 후 열 너비(296-10=286px 기준, fr 합 3.1): 92.3 / 92.3 / 101.5px.
+   "알림 설정" 13+4+50+8 = 75px < 92.3px, "메가마트 가기" 70+12+4+8 = 94px < 101.5px,
+   "공유" 20+13+4+8 = 45px < 92.3px. 라벨 단축 없이 들어간다. */
+@media (max-width: 390px) {
+  .header-actions { grid-template-columns: 1fr 1fr 1.1fr; }
+  .header-action { padding: 7px 4px; min-height: 44px; }
+}
+
+/* --- ME-P2-2: (i) 말풍선 max-width 부재 ---
+   현재 .lds-tip-bubble에 max-width가 없어 긴 설명이 320px에서 화면 끝까지
+   (약 300px 폭) 넓어진다. JS place()는 위치만 클램프하고 너비는 제한하지 않는다.
+   잘림은 없으나 가독성 문제이므로 290px로 묶는다. */
+.lds-tip-bubble { max-width: min(290px, calc(100vw - 20px)); }
+
+/* --- ME-P2-3: 터치 영역 44px (보이는 크기 유지) ---
+   .lds-i 18px → padding 13px + margin -13px로 히트 영역만 44px로 넓힌다.
+   .dialog-close 32px → padding 6px + margin -6px로 히트 영역만 44px로 넓힌다.
+   헤더 버튼은 위 390px 규칙에서 min-height 44px로 직접 키운다(텍스트 버튼이라
+   패딩만으로는 보이는 크기를 유지할 수 없어, 36px→44px 높이 변경을 택함). */
+.lds-i { padding: 13px; margin: -13px; }
+.dialog-close { padding: 6px; margin: -6px; }
+
+/* --- ME-P2-4: 차트 가로 스크롤 안내 문구 10px → 11px ---
+   현재 .mobile-chart-hint는 780px 이하에서 display:block, font-size:10px.
+   780px 고정 캔버스(.chart-canvas width:780px) 자체는 가로 스크롤 설계이므로
+   그대로 두고, 안내 문구만 11px 이상으로 키운다. */
+@media (max-width: 780px) {
+  .mobile-chart-hint { font-size: 11px; }
+}
