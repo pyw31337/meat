@@ -757,7 +757,7 @@ export default function App() {
         <CollectionTimeline observations={observations} dataEndDate={dataEndDate} />
       </section>
 
-      <footer><span>렛츠미트</span><div className="footer-links"><a href="https://pyw31337.github.io/lets/">렛츠 허브로 돌아가기</a><a href="https://github.com/pyw31337/meat" target="_blank" rel="noreferrer">데이터와 수집 방식 보기 ↗</a></div></footer>
+      <footer><span>렛츠미트</span><div className="footer-links"><a href="https://github.com/pyw31337/meat" target="_blank" rel="noreferrer">데이터와 수집 방식 보기 ↗</a></div></footer>
       {isNotificationDialogOpen && <NotificationDialog products={coreProducts} onClose={() => setIsNotificationDialogOpen(false)} />}
     </main>
   );
