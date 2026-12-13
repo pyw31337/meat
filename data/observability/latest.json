@@ -1,26 +1,26 @@
 {
   "schema": "lets_observability_v1",
-  "run_id": "meat-20261213T093137Z",
-  "observed_at": "2026-12-13T09:31:37.237526+00:00",
+  "run_id": "meat-20261213T125927Z",
+  "observed_at": "2026-12-13T12:59:27.853983+00:00",
   "service_id": "meat",
   "source": "megamart + kamis.or.kr",
   "stages": {
     "collect": {
       "status": "success",
-      "ok": 1011,
+      "ok": 1001,
       "external_fetched": 146,
-      "ledger_verified": 865,
+      "ledger_verified": 855,
       "artifact": true
     },
     "analyze": {
       "status": "success",
       "ok": 11,
-      "detail": "메가마트 865건 × KAMIS 기준 146행 교차 11건"
+      "detail": "메가마트 855건 × KAMIS 기준 146행 교차 11건"
     },
     "quality": {
       "status": "attention",
       "quality_issue_count": 1,
-      "detail": "KAMIS 기준일 2026-12-02(11.8일 전)"
+      "detail": "KAMIS 기준일 2026-12-02(11.9일 전)"
     },
     "publish": {
       "status": "success",
@@ -29,25 +29,25 @@
     "kamis": {
       "status": "stale",
       "benchmark_date": "2026-12-02",
-      "age_days": 11.8,
+      "age_days": 11.9,
       "file_generated_at": "2026-12-03T10:02:10.048684+09:00",
-      "file_age_hours": 248.5,
+      "file_age_hours": 252.0,
       "detail": "정기 수집 작업 없음 — data/kamis_benchmark.json 은 마지막 생성 파일 그대로"
     }
   },
   "counts": {
-    "records": 865,
-    "unique_records": 865,
+    "records": 855,
+    "unique_records": 855,
     "kamis_retail_rows": 146,
     "megamart_vs_kamis": 11,
     "kamis_benchmark_rows": 68,
     "kamis_latest_date": "2026-12-02",
-    "kamis_age_days": 11.8,
+    "kamis_age_days": 11.9,
     "increment": 12,
     "increment_date": "2026-12-13"
   },
   "artifacts": {
-    "history": "e2381fa1cd72a0f1e1a636023e3de81696deada18c7b487e43900f23097cc2dc",
+    "history": "42d156b39713e0c502f071d8b76d457254649575eb9277cc58bf97e41728ca7d",
     "kamis": "2d270ca42b84a9040bbeee12b62329ea535024473d1c6677765cbacbfa54bd2a"
   },
   "note": "Persisted MegaMart price history cross-validated against aT KAMIS retail benchmark (KAMIS 기준일과 경과일을 함께 기록)."
