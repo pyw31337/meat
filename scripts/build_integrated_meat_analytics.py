@@ -8,10 +8,34 @@ import json
 from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from statistics import median
 from typing import Any
 
 KST = timezone(timedelta(hours=9))
 ROOT = Path(__file__).resolve().parents[1]
+
+# Price-contamination guard (shared rule): a per-100g price outside
+# 0.35x-3.0x of the product's median is a parsing error, not a sale.
+# A half-price event (~0.5x of the median) is kept.
+PRICE_GUARD_MIN_RATIO = 0.35
+PRICE_GUARD_MAX_RATIO = 3.0
+
+
+def filter_price_outliers(
+    by_pid: dict[str, list[dict[str, Any]]],
+) -> dict[str, list[dict[str, Any]]]:
+    cleaned: dict[str, list[dict[str, Any]]] = {}
+    for pid, series in by_pid.items():
+        reference = median(item["price_per_100g"] for item in series)
+        kept = [
+            item for item in series
+            if reference * PRICE_GUARD_MIN_RATIO
+            <= item["price_per_100g"]
+            <= reference * PRICE_GUARD_MAX_RATIO
+        ]
+        if kept:
+            cleaned[pid] = kept
+    return cleaned
 
 
 def main() -> int:
@@ -39,6 +63,8 @@ def main() -> int:
             "category": cat,
             "price_per_100g": round(p100, 1),
         })
+
+    by_pid = filter_price_outliers(by_pid)
 
     kamis = json.loads(kamis_path.read_text(encoding="utf-8")) if kamis_path.exists() else {}
     kamis_matches = {str(m.get("megamart_id") or m.get("megamart_name")): m for m in (kamis.get("megamart_vs_kamis") or [])}

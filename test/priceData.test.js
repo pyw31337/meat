@@ -82,3 +82,22 @@ test('repository data keeps historical product families continuous across curren
   assert.equal(products.filter((product) => product.name === '포크밸리 삼겹살 (100g)').length, 1);
   assert.equal(porkValley.observations.at(-1).date, observations.at(-1).date);
 });
+
+test('price guard drops median outliers but keeps a half-price event', () => {
+  const observations = parseObservations([
+    'date,product_name,price',
+    '2026-01-01,한우 등심 1+등급 구이용 (국내산) 100g,10000',
+    '2026-01-02,한우 등심 1+등급 구이용 (국내산) 100g,10200',
+    '2026-01-03,한우 등심 1+등급 구이용 (국내산) 100g,9800',
+    '2026-01-04,한우 등심 1+등급 구이용 (국내산) 100g,5000',
+    '2026-01-05,한우 등심 1+등급 구이용 (국내산) 100g,1264',
+    '2026-01-06,한우 등심 1+등급 구이용 (국내산) 100g,35000',
+  ].join('\n'));
+  assert.deepEqual(observations.map((item) => item.price), [10000, 10200, 9800, 5000]);
+});
+
+test('repository history has no compound-weight or known contaminated rows', () => {
+  const csv = fs.readFileSync(new URL('../history/prices.csv', import.meta.url), 'utf8');
+  assert.ok(!/\d+g\+\d+g/.test(csv));
+  assert.ok(!csv.includes(',1264\n'));
+});

@@ -18,6 +18,7 @@ import tempfile
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from statistics import median
 from typing import Iterable
 from urllib import request
 
@@ -42,6 +43,11 @@ PORK_SEARCH_URL = "https://www.megamart.com/search/?text=%EC%82%BC%EA%B2%B9%EC%8
 BEEF_PRICE_THRESHOLD = 7000
 PORK_PRICE_THRESHOLD = 1700
 CSV_FIELDS = ("date", "product_id", "product_name", "price")
+# Price-contamination guard (shared rule): a per-100g price outside
+# 0.35x-3.0x of the product's median is a parsing error, not a sale.
+# A half-price event (~0.5x of the median) is kept.
+PRICE_GUARD_MIN_RATIO = 0.35
+PRICE_GUARD_MAX_RATIO = 3.0
 FORBIDDEN_PORK = ("목심", "목살", "앞다리", "뒷다리", "냉동", "갈매기살", "항정살", "수입")
 
 
@@ -76,7 +82,41 @@ def parse_price(value: str) -> int | None:
     return int(digits) if digits else None
 
 
+def is_plausible_price(price: float, reference_prices: list[float]) -> bool:
+    if not reference_prices:
+        return True
+    reference = median(reference_prices)
+    return reference > 0 and reference * PRICE_GUARD_MIN_RATIO <= price <= reference * PRICE_GUARD_MAX_RATIO
+
+
+def filter_price_outliers(
+    rows: dict[tuple[str, str], dict[str, str]],
+) -> dict[tuple[str, str], dict[str, str]]:
+    prices_by_product: dict[str, list[int]] = {}
+    for row in rows.values():
+        prices_by_product.setdefault(row["product_id"], []).append(int(row["price"]))
+    return {
+        key: row
+        for key, row in rows.items()
+        if is_plausible_price(int(row["price"]), prices_by_product[row["product_id"]])
+    }
+
+
 def parse_weight_grams(title: str) -> int:
+    # Compound packs ("600g+600g") are priced for the summed weight;
+    # reading only the first component doubles the per-100g price.
+    compound = re.search(
+        r"\d+(?:\.\d+)?\s*(?:kg|g)(?:\s*\+\s*\d+(?:\.\d+)?\s*(?:kg|g))+",
+        title,
+        flags=re.IGNORECASE,
+    )
+    if compound:
+        return int(sum(
+            float(value) * 1000 if unit.lower() == "kg" else float(value)
+            for value, unit in re.findall(
+                r"(\d+(?:\.\d+)?)\s*(kg|g)\b", compound.group(0), flags=re.IGNORECASE
+            )
+        ))
     match = re.search(r"(\d+(?:\.\d+)?)\s*(kg|g)\b", title, flags=re.IGNORECASE)
     if not match:
         return 100
@@ -190,7 +230,7 @@ def read_history() -> dict[tuple[str, str], dict[str, str]]:
             # non-fabricated, comparable aggregate until a SKU identifier exists.
             if existing is None or price < int(existing["price"]):
                 rows[key] = candidate
-        return rows
+        return filter_price_outliers(rows)
 
 
 def write_history(rows: Iterable[dict[str, str]]) -> None:
@@ -203,10 +243,26 @@ def write_history(rows: Iterable[dict[str, str]]) -> None:
     temp_path.replace(HISTORY_PATH)
 
 
-def save_history(observations: list[Observation]) -> None:
+def save_history(observations: list[Observation]) -> list[Observation]:
     rows = read_history()
+    history_prices: dict[str, list[int]] = {}
+    for row in rows.values():
+        history_prices.setdefault(row["product_id"], []).append(int(row["price"]))
     date = today_kst()
+    accepted: list[Observation] = []
     for observation in observations:
+        if not is_plausible_price(
+            observation.price_per_100g,
+            history_prices.get(observation.product_id, []),
+        ):
+            logging.warning(
+                "Skipping implausible price %s for %s (%s)",
+                observation.price_per_100g,
+                observation.product_id,
+                observation.product_name,
+            )
+            continue
+        accepted.append(observation)
         key = (date, observation.product_id)
         rows[key] = {
             "date": date,
@@ -216,6 +272,7 @@ def save_history(observations: list[Observation]) -> None:
         }
     write_history(rows.values())
     logging.info("Saved %d unique daily observations", len(rows))
+    return accepted
 
 def load_alert_state() -> str:
     try:
@@ -375,7 +432,7 @@ def main() -> int:
         ]
         if not observations:
             raise RuntimeError("No eligible products were collected; history was left unchanged.")
-        save_history(observations)
+        observations = save_history(observations)
         notify_if_needed(observations)
         return 0
     except Exception as error:
