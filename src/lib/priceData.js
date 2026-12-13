@@ -1,5 +1,37 @@
 const DAY_MS = 24 * 60 * 60 * 1000;
 
+// Price-contamination guard (shared rule): a per-100g price outside
+// 0.35x-3.0x of its product family's median is a parsing error (for
+// example a 1kg pack read as 100g, giving 1,264원 for Hanwoo sirloin),
+// not a sale. A half-price event (~0.5x of the median) stays visible.
+export const PRICE_GUARD_MIN_RATIO = 0.35;
+export const PRICE_GUARD_MAX_RATIO = 3.0;
+
+export function medianPrice(values) {
+  const sorted = [...values].sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+}
+
+export function isPlausiblePrice(price, median) {
+  return median > 0
+    && price >= median * PRICE_GUARD_MIN_RATIO
+    && price <= median * PRICE_GUARD_MAX_RATIO;
+}
+
+export function filterPriceOutliers(observations) {
+  const byProduct = new Map();
+  for (const item of observations) {
+    const group = byProduct.get(item.productId) ?? [];
+    group.push(item.price);
+    byProduct.set(item.productId, group);
+  }
+  const medians = new Map(
+    [...byProduct].map(([productId, values]) => [productId, medianPrice(values)]),
+  );
+  return observations.filter((item) => isPlausiblePrice(item.price, medians.get(item.productId)));
+}
+
 export const BEEF_COLOR = '#d94734';
 export const PORK_COLOR = '#2874c7';
 
@@ -131,7 +163,7 @@ export function parseObservations(csvText) {
     }
   }
 
-  return [...daily.values()].sort((a, b) => (
+  return filterPriceOutliers([...daily.values()]).sort((a, b) => (
     a.date.localeCompare(b.date) || a.name.localeCompare(b.name) || a.productId.localeCompare(b.productId)
   ));
 }
