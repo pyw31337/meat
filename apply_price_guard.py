@@ -81,8 +81,8 @@ patch(
 )
 patch(
     "megamart_checker.py",
-    'CSV_FIELDS = ["date", "product_id", "product_name", "price"]\n',
-    '''CSV_FIELDS = ["date", "product_id", "product_name", "price"]
+    'CSV_FIELDS = ("date", "product_id", "product_name", "price")\n',
+    '''CSV_FIELDS = ("date", "product_id", "product_name", "price")
 # Price-contamination guard (shared rule): a per-100g price outside
 # 0.35x-3.0x of the product's median is a parsing error, not a sale.
 # A half-price event (~0.5x of the median) is kept.
