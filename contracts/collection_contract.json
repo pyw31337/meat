@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "name": "meat-collection-contract",
+  "mode": "shadow",
+  "source": "history/prices.csv",
+  "timezone": "Asia/Seoul",
+  "projection": {
+    "date": "today_kst",
+    "fields": ["date", "product_id", "product_name", "price"],
+    "expected_product_count": 11,
+    "unique_key": ["date", "product_id"]
+  },
+  "price_guard": {
+    "reference": "median_of_prior_rows_for_same_product_id",
+    "min_ratio": 0.35,
+    "max_ratio": 3.0
+  },
+  "drop_assessment": {
+    "reference": "most_recent_prior_price_for_same_product_id",
+    "warn_at_or_below_percent": -10.0,
+    "hold_at_or_below_percent": -20.0
+  },
+  "shadow": {
+    "block_collection": false,
+    "status_path": "data/observability/collection_contract_status.json"
+  }
+}

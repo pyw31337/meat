@@ -16,3 +16,8 @@ The authoritative workflow files remain in this repository under `.github/workfl
 - The health monitor stores a 14-day report artifact and performs bounded remediation: stale local history can trigger one collector run (only when no recent collector run exists), and stale Pages can trigger a publication run. It never changes secrets, thresholds, or source data automatically.
 - `megamart_monitor.yml` records non-secret notification health in `history/notification_status.json` and emits a visible workflow error when eligible prices are found but all configured channels fail. Data collection and history commits continue even when notification delivery fails.
 - Notification secret names are `RECEIVER_EMAIL`, `NTFY_TOPIC`, `WEB_PUSH_DISPATCH_URL`, and `WEB_PUSH_DISPATCH_TOKEN`; values remain in GitHub Actions Secrets only.
+
+## 2026-12-14 operational update
+
+- `megamart_monitor.yml` now runs `scripts/validate_collection_contract.py` in shadow mode after every non-cancelled collection cycle, including collector failures. It validates today's 11-product projection from `contracts/collection_contract.json`, the 0.35/3.0 median price guard, and -10% warning / -20% hold drop decisions without blocking collection.
+- The validator writes `data/observability/collection_contract_status.json`. Successful cycles publish it with the collected data; failure cycles commit only that status file so partial price or analytics data is never shipped.
