@@ -1,7 +1,7 @@
 {
   "schema": "lets_observability_v1",
-  "run_id": "meat-20261214T021939Z",
-  "observed_at": "2026-12-14T02:19:39.816105+00:00",
+  "run_id": "meat-20261214T032016Z",
+  "observed_at": "2026-12-14T03:20:16.687051+00:00",
   "service_id": "meat",
   "source": "megamart + kamis.or.kr",
   "stages": {
@@ -31,7 +31,7 @@
       "benchmark_date": "2026-12-02",
       "age_days": 12.5,
       "file_generated_at": "2026-12-03T10:02:10.048684+09:00",
-      "file_age_hours": 265.3,
+      "file_age_hours": 266.3,
       "detail": "정기 수집 작업 없음 — data/kamis_benchmark.json 은 마지막 생성 파일 그대로"
     }
   },

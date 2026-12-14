@@ -1,0 +1,164 @@
+{
+  "schema_version": 1,
+  "contract": "meat-collection-contract",
+  "mode": "shadow",
+  "blocking": false,
+  "checked_at": "2026-12-14T12:20:16.600637+09:00",
+  "date": "2026-12-14",
+  "timezone": "Asia/Seoul",
+  "source": "history/prices.csv",
+  "collection_outcome": "success",
+  "decision": "pass",
+  "expected_product_count": 11,
+  "actual_product_count": 11,
+  "price_guard": {
+    "min_ratio": 0.35,
+    "max_ratio": 3.0
+  },
+  "drop_assessment": {
+    "warn_at_or_below_percent": -10.0,
+    "hold_at_or_below_percent": -20.0
+  },
+  "counts": {
+    "violations": 0,
+    "warnings": 0,
+    "holds": 0
+  },
+  "violations": [],
+  "warnings": [],
+  "holds": [],
+  "products": [
+    {
+      "product_id": "01794939",
+      "product_name": "한우 등심 1등급 구이용 (국내산) 100g",
+      "price": 8980,
+      "median_prior_price": 8980,
+      "price_guard_ratio": 1.0,
+      "price_guard_ok": true,
+      "previous_date": "2026-12-13",
+      "previous_price": 8980,
+      "change_percent": 0.0,
+      "drop_level": "pass"
+    },
+    {
+      "product_id": "02945378",
+      "product_name": "한우 등심 1++등급 구이용 (국내산) 100g",
+      "price": 17800,
+      "median_prior_price": 11390.0,
+      "price_guard_ratio": 1.5628,
+      "price_guard_ok": true,
+      "previous_date": "2026-12-13",
+      "previous_price": 17800,
+      "change_percent": 0.0,
+      "drop_level": "pass"
+    },
+    {
+      "product_id": "03312834",
+      "product_name": "제주돼지 삼겹살 (국내산) 100g",
+      "price": 5580,
+      "median_prior_price": 5580,
+      "price_guard_ratio": 1.0,
+      "price_guard_ok": true,
+      "previous_date": "2026-12-13",
+      "previous_price": 5580,
+      "change_percent": 0.0,
+      "drop_level": "pass"
+    },
+    {
+      "product_id": "05637010",
+      "product_name": "포크밸리 돼지 삼겹살 (국내산) 100g",
+      "price": 4980,
+      "median_prior_price": 4980,
+      "price_guard_ratio": 1.0,
+      "price_guard_ok": true,
+      "previous_date": "2026-12-13",
+      "previous_price": 4980,
+      "change_percent": 0.0,
+      "drop_level": "pass"
+    },
+    {
+      "product_id": "09002692",
+      "product_name": "한우 등심 스테이크용 1등급 (국내산) 100g",
+      "price": 8980,
+      "median_prior_price": 8980,
+      "price_guard_ratio": 1.0,
+      "price_guard_ok": true,
+      "previous_date": "2026-12-13",
+      "previous_price": 8980,
+      "change_percent": 0.0,
+      "drop_level": "pass"
+    },
+    {
+      "product_id": "09002746",
+      "product_name": "한우 등심 1+등급 구이용 (국내산) 100g",
+      "price": 9980,
+      "median_prior_price": 9980,
+      "price_guard_ratio": 1.0,
+      "price_guard_ok": true,
+      "previous_date": "2026-12-13",
+      "previous_price": 9980,
+      "change_percent": 0.0,
+      "drop_level": "pass"
+    },
+    {
+      "product_id": "09003415",
+      "product_name": "지리산 흑돼지 삼겹살 (국내산) 100g",
+      "price": 5580,
+      "median_prior_price": 5580,
+      "price_guard_ratio": 1.0,
+      "price_guard_ok": true,
+      "previous_date": "2026-12-13",
+      "previous_price": 5580,
+      "change_percent": 0.0,
+      "drop_level": "pass"
+    },
+    {
+      "product_id": "09005525",
+      "product_name": "한우 등심 스테이크용 1+등급 100g",
+      "price": 9980,
+      "median_prior_price": 9980,
+      "price_guard_ratio": 1.0,
+      "price_guard_ok": true,
+      "previous_date": "2026-12-13",
+      "previous_price": 9980,
+      "change_percent": 0.0,
+      "drop_level": "pass"
+    },
+    {
+      "product_id": "13757212",
+      "product_name": "한돈 냉장 삼겹살 (국내산) 100g",
+      "price": 1996,
+      "median_prior_price": 1788,
+      "price_guard_ratio": 1.1163,
+      "price_guard_ok": true,
+      "previous_date": "2026-12-13",
+      "previous_price": 1996,
+      "change_percent": 0.0,
+      "drop_level": "pass"
+    },
+    {
+      "product_id": "13882167",
+      "product_name": "한돈 냉장 삼겹살 구이용 (국내산) 1kg",
+      "price": 2480,
+      "median_prior_price": 2480,
+      "price_guard_ratio": 1.0,
+      "price_guard_ok": true,
+      "previous_date": "2026-12-13",
+      "previous_price": 2480,
+      "change_percent": 0.0,
+      "drop_level": "pass"
+    },
+    {
+      "product_id": "14144899",
+      "product_name": "국내산 한돈 꽃 삼겹살(구이) (국내산) 600g",
+      "price": 3300,
+      "median_prior_price": 3300,
+      "price_guard_ratio": 1.0,
+      "price_guard_ok": true,
+      "previous_date": "2026-12-13",
+      "previous_price": 3300,
+      "change_percent": 0.0,
+      "drop_level": "pass"
+    }
+  ]
+}
