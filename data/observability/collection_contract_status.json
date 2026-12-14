@@ -3,7 +3,7 @@
   "contract": "meat-collection-contract",
   "mode": "shadow",
   "blocking": false,
-  "checked_at": "2026-12-14T12:20:16.600637+09:00",
+  "checked_at": "2026-12-14T18:55:52.091671+09:00",
   "date": "2026-12-14",
   "timezone": "Asia/Seoul",
   "source": "history/prices.csv",
@@ -43,13 +43,13 @@
     {
       "product_id": "02945378",
       "product_name": "한우 등심 1++등급 구이용 (국내산) 100g",
-      "price": 17800,
+      "price": 18800,
       "median_prior_price": 11390.0,
-      "price_guard_ratio": 1.5628,
+      "price_guard_ratio": 1.6506,
       "price_guard_ok": true,
       "previous_date": "2026-12-13",
       "previous_price": 17800,
-      "change_percent": 0.0,
+      "change_percent": 5.62,
       "drop_level": "pass"
     },
     {
