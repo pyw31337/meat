@@ -39,6 +39,7 @@ jobs:
         pip install -r requirements.txt
 
     - name: Run price collector
+      id: collector
       env:
         RECEIVER_EMAIL: ${{ secrets.RECEIVER_EMAIL }}
         NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
@@ -60,20 +61,40 @@ jobs:
           echo "::warning title=Notification status missing::The collector did not write history/notification_status.json"
         fi
 
+    # Shadow mode: validate today's 11-product projection, the 0.35/3.0 price
+    # guard and -10%/-20% drop decisions without blocking collection. This
+    # runs even when the collector failed so the status file stays current.
+    - name: Validate collection contract (shadow)
+      if: ${{ !cancelled() }}
+      env:
+        COLLECTION_OUTCOME: ${{ steps.collector.outcome }}
+      run: python scripts/validate_collection_contract.py
+
     - name: Publish observability ledger
       if: success()
       run: |
         python scripts/build_integrated_meat_analytics.py
         python scripts/record_observability.py
 
-    - name: Commit collected data and observability
-      if: success()
+    - name: Commit collected data, observability and contract status
+      if: ${{ !cancelled() }}
       run: |
         git config user.name "github-actions[bot]"
         git config user.email "github-actions[bot]@users.noreply.github.com"
-        git add history/prices.csv history/last_alert_sent.txt history/notification_status.json data/integrated_meat_analytics.json data/observability/latest.json
+        if [ "${{ job.status }}" = "success" ]; then
+          git add history/prices.csv history/last_alert_sent.txt history/notification_status.json data/integrated_meat_analytics.json data/observability/latest.json data/observability/collection_contract_status.json
+          message="data: update daily price history"
+        elif [ -f data/observability/collection_contract_status.json ]; then
+          # Failure cycle: publish only the shadow contract status so a failed
+          # collection never ships partial price or analytics data.
+          git add data/observability/collection_contract_status.json
+          message="data: update collection contract status"
+        else
+          echo "::warning title=Collection contract status missing::Nothing to commit for this cycle"
+          exit 0
+        fi
         git diff --staged --quiet && exit 0
-        git commit -m "data: update daily price history [skip ci]"
+        git commit -m "$message"
         for attempt in 1 2 3; do
           if git fetch origin main && git rebase origin/main && git push origin HEAD:main; then
             exit 0
