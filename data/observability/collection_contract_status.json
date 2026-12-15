@@ -3,14 +3,14 @@
   "contract": "meat-collection-contract",
   "mode": "shadow",
   "blocking": false,
-  "checked_at": "2026-12-15T12:17:27.697690+09:00",
+  "checked_at": "2026-12-15T17:13:53.470411+09:00",
   "date": "2026-12-15",
   "timezone": "Asia/Seoul",
   "source": "history/prices.csv",
   "collection_outcome": "success",
-  "decision": "pass",
+  "decision": "hold",
   "expected_product_count": 11,
-  "actual_product_count": 11,
+  "actual_product_count": 12,
   "price_guard": {
     "min_ratio": 0.35,
     "max_ratio": 3.0
@@ -20,11 +20,13 @@
     "hold_at_or_below_percent": -20.0
   },
   "counts": {
-    "violations": 0,
+    "violations": 1,
     "warnings": 0,
     "holds": 0
   },
-  "violations": [],
+  "violations": [
+    "today_row_count_mismatch: date=2026-12-15 expected=11 actual=12"
+  ],
   "warnings": [],
   "holds": [],
   "products": [
@@ -121,6 +123,18 @@
       "price_guard_ok": true,
       "previous_date": "2026-12-14",
       "previous_price": 9980,
+      "change_percent": 0.0,
+      "drop_level": "pass"
+    },
+    {
+      "product_id": "09161924",
+      "product_name": "돼지 삼겹살 구이용 (국내산) 400g",
+      "price": 3975,
+      "median_prior_price": 3975.0,
+      "price_guard_ratio": 1.0,
+      "price_guard_ok": true,
+      "previous_date": "2026-12-13",
+      "previous_price": 3975,
       "change_percent": 0.0,
       "drop_level": "pass"
     },
