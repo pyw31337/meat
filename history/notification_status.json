@@ -1,8 +1,8 @@
 {
-  "checked_at": "2026-12-15T17:13:53.314337+09:00",
-  "status": "not_eligible",
-  "eligible_count": 0,
-  "delivered": false,
+  "checked_at": "2026-12-16T00:58:22.432268+09:00",
+  "status": "delivered",
+  "eligible_count": 3,
+  "delivered": true,
   "configured_channels": [
     "ntfy",
     "email"
