@@ -127,49 +127,72 @@ function pathFor(points) {
   return points.map(([x, y], index) => `${index ? 'L' : 'M'} ${x.toFixed(2)} ${y.toFixed(2)}`).join(' ');
 }
 
+const SPARK_HEIGHT = 84;
+const SPARK_INSET = { top: 10, right: 8, bottom: 22, left: 46 };
+
 function Sparkline({ product }) {
   const [activePoint, setActivePoint] = useState(null);
+  const wrapRef = useRef(null);
+  // The viewBox width follows the card's real width (1:1 CSS px) so the line
+  // fills the card and the 12px axis labels never get scaled below 12px.
+  const [chartWidth, setChartWidth] = useState(240);
   const records = recentRecords(product);
   const values = records.map((record) => record.price);
   const dates = records.map((record) => record.date);
-  const geometry = lineSegments(values, 240, 78, { top: 8, right: 7, bottom: 20, left: 28 }, dates);
+  const plotBottom = SPARK_HEIGHT - SPARK_INSET.bottom;
+  const plotRight = chartWidth - SPARK_INSET.right;
+  const geometry = lineSegments(values, chartWidth, SPARK_HEIGHT, SPARK_INSET, dates);
   const { segments, min, max, xFor, yFor } = geometry;
   const color = product.category === 'pork' ? PORK_COLOR : BEEF_COLOR;
   const singleRecord = records.length === 1;
   const average = values.filter(Number.isFinite).reduce((sum, value) => sum + value, 0) / Math.max(values.filter(Number.isFinite).length, 1);
   const points = segments.flat();
+
+  useEffect(() => {
+    const node = wrapRef.current;
+    if (!node) return undefined;
+    const update = () => {
+      const next = Math.round(node.clientWidth);
+      if (next > 0) setChartWidth((current) => (Math.abs(current - next) < 1 ? current : next));
+    };
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
   const showPoint = (event, point) => {
     event.stopPropagation();
     const [, , value, index] = point;
     const svg = event.currentTarget.ownerSVGElement;
     const wrap = event.currentTarget.closest('.spark-wrap').getBoundingClientRect();
     const svgRect = svg.getBoundingClientRect();
-    const pointerX = Number.isFinite(event.clientX) && event.clientX > 0 ? event.clientX : svgRect.left + (point[0] / 240) * svgRect.width;
-    const pointerY = Number.isFinite(event.clientY) && event.clientY > 0 ? event.clientY : svgRect.top + (point[1] / 78) * svgRect.height;
+    const pointerX = Number.isFinite(event.clientX) && event.clientX > 0 ? event.clientX : svgRect.left + (point[0] / chartWidth) * svgRect.width;
+    const pointerY = Number.isFinite(event.clientY) && event.clientY > 0 ? event.clientY : svgRect.top + (point[1] / SPARK_HEIGHT) * svgRect.height;
     const anchorX = pointerX - wrap.left;
     const anchorY = pointerY - wrap.top;
     setActivePoint({ value, date: dates[index], anchorX, anchorY, placement: tooltipPlacement(anchorX, anchorY, wrap.width, wrap.height, 'mini') });
   };
 
   return (
-    <div className="spark-wrap" aria-label={`${shortName(product.name)} 최근 ${records.length}회 수집 가격 그래프`}>
-      <svg className="sparkline" viewBox="0 0 240 78" role="img" onPointerLeave={() => setActivePoint(null)}>
+    <div className="spark-wrap" ref={wrapRef} aria-label={`${shortName(product.name)} 최근 ${records.length}회 수집 가격 그래프`}>
+      <svg className="sparkline" viewBox={`0 0 ${chartWidth} ${SPARK_HEIGHT}`} width={chartWidth} height={SPARK_HEIGHT} role="img" onPointerLeave={() => setActivePoint(null)}>
         <defs>
           <linearGradient id={`fill-${product.productId.replace(/[^a-zA-Z0-9]/g, '')}`} x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stopColor={color} stopOpacity="0.3" />
             <stop offset="1" stopColor={color} stopOpacity="0" />
           </linearGradient>
         </defs>
-        <line className="spark-axis" x1="28" x2="28" y1="8" y2="58" />
-        <line className="spark-baseline" x1="28" x2="233" y1="58" y2="58" />
-        <line className="spark-average" x1="28" x2="233" y1={yFor(average)} y2={yFor(average)} />
-        <text className="spark-axis-label" x="24" y="12" textAnchor="end">{number.format(Math.round(max))}</text>
-        <text className="spark-axis-label" x="24" y="58" textAnchor="end">{number.format(Math.round(min))}</text>
+        <line className="spark-axis" x1={SPARK_INSET.left} x2={SPARK_INSET.left} y1={SPARK_INSET.top} y2={plotBottom} />
+        <line className="spark-baseline" x1={SPARK_INSET.left} x2={plotRight} y1={plotBottom} y2={plotBottom} />
+        <line className="spark-average" x1={SPARK_INSET.left} x2={plotRight} y1={yFor(average)} y2={yFor(average)} />
+        <text className="spark-axis-label" x={SPARK_INSET.left - 4} y={SPARK_INSET.top + 4} textAnchor="end">{number.format(Math.round(max))}</text>
+        <text className="spark-axis-label" x={SPARK_INSET.left - 4} y={plotBottom} textAnchor="end">{number.format(Math.round(min))}</text>
         {dates.map((date, index) => {
           const x = xFor(index);
-          return <line key={date} className="spark-guide" x1={x} x2={x} y1="55" y2="61" />;
+          return <line key={date} className="spark-guide" x1={x} x2={x} y1={plotBottom - 3} y2={plotBottom + 3} />;
         })}
-        {singleRecord ? <><line x1="28" x2="233" y1={yFor(values[0])} y2={yFor(values[0])} className="spark-single-line" stroke={color} /><circle cx={xFor(0)} cy={yFor(values[0])} r="4" fill={color} className="spark-dot spark-point" onPointerDown={(event) => showPoint(event, [xFor(0), yFor(values[0]), values[0], 0])} onFocus={(event) => showPoint(event, [xFor(0), yFor(values[0]), values[0], 0])} tabIndex="0" /></> : <>{segments.map((segment, index) => (
+        {singleRecord ? <><line x1={SPARK_INSET.left} x2={plotRight} y1={yFor(values[0])} y2={yFor(values[0])} className="spark-single-line" stroke={color} /><circle cx={xFor(0)} cy={yFor(values[0])} r="4" fill={color} className="spark-dot spark-point" onPointerDown={(event) => showPoint(event, [xFor(0), yFor(values[0]), values[0], 0])} onFocus={(event) => showPoint(event, [xFor(0), yFor(values[0]), values[0], 0])} tabIndex="0" /></> : <>{segments.map((segment, index) => (
           <path key={index} className="spark-path" d={pathFor(segment)} stroke={color} />
         ))}{points.map((point) => <circle key={point[3]} cx={point[0]} cy={point[1]} r="5" fill={color} className="spark-dot spark-point" onPointerEnter={(event) => showPoint(event, point)} onPointerDown={(event) => showPoint(event, point)} onFocus={(event) => showPoint(event, point)} onBlur={() => setActivePoint(null)} tabIndex="0" />)}</>}
       </svg>
@@ -200,8 +223,10 @@ function ProductCard({ product, dataEndDate, isActive = false, onSelect, isSuppl
       {stats.staleDays > 0 && <span className="stale-badge">{stats.staleDays}일 전</span>}
     </div>
     <h3 title={product.name}>{shortName(product.name)}</h3>
-    <div className="product-price"><strong>{number.format(stats.latest.price)}</strong><span>원 / 100g</span></div>
-    <p className={`product-change ${stats.change > 0 ? 'up' : stats.change < 0 ? 'down' : ''}`}>{changeLabel}</p>
+    <div className="product-price-row">
+      <div className="product-price"><strong>{number.format(stats.latest.price)}</strong><span>원 / 100g</span></div>
+      <p className={`product-change ${stats.change > 0 ? 'up' : stats.change < 0 ? 'down' : ''}`}>{changeLabel}</p>
+    </div>
     <Sparkline product={product} />
     <div className="record-meta"><span>{records.length === 1 ? '첫 수집 기록' : `최근 ${records.length}회 수집 기록`}</span><span>마지막 {formatDate(stats.latest.date, { month: 'numeric', day: 'numeric' })}</span></div>
     <dl className="product-stats">
@@ -341,8 +366,7 @@ function ChangeAnalysis({ products, dataEndDate }) {
   return (
     <section className="analysis-card card-surface" aria-labelledby="change-analysis-title">
       <div className="analysis-heading">
-        <div><p className="section-kicker">변동</p><h2 id="change-analysis-title">최근 7회 기준 변동</h2></div>
-        <Tip text="마지막 가격과 7번째 이전 수집 가격을 비교합니다." label="변동 기준" />
+        <div><p className="section-kicker">변동</p><h2 id="change-analysis-title">최근 7회 기준 변동<span className="heading-tip"><Tip text="마지막 가격과 7번째 이전 수집 가격을 비교합니다." label="변동 기준" /></span></h2></div>
       </div>
       <div className="change-list">
         {rows.map(({ product, stats }) => {
@@ -367,8 +391,7 @@ function CollectionTimeline({ observations, dataEndDate }) {
   return (
     <section className="collection-card card-surface" aria-labelledby="collection-title">
       <div className="analysis-heading">
-        <div><p className="section-kicker">수집 현황</p><h2 id="collection-title">최근 14일 수집 현황</h2></div>
-        <Tip text="칸의 숫자는 해당 날짜에 기록된 가격군 수입니다." label="수집 현황 기준" />
+        <div><p className="section-kicker">수집 현황</p><h2 id="collection-title">최근 14일 수집 현황<span className="heading-tip"><Tip text="칸의 숫자는 해당 날짜에 기록된 가격군 수입니다." label="수집 현황 기준" /></span></h2></div>
       </div>
       <div className="collection-days">
         {dates.map((date) => {
@@ -388,7 +411,7 @@ function SupplementaryProducts({ products, dataEndDate }) {
   if (!products.length) return null;
   return (
     <section className="supplementary-section" aria-labelledby="supplementary-title">
-      <div className="section-heading"><div><p className="section-kicker">추가 상품</p><h2 id="supplementary-title">추가 구성 상품</h2></div><Tip text="기존 가격군과 동일 상품으로 단정할 수 없는 구성은 별도 카드로 수집합니다. 7회 이상의 이력이 쌓이면 변동 분석에도 포함합니다." label="추가 상품 기준" /></div>
+      <div className="section-heading"><div><p className="section-kicker">추가 상품</p><h2 id="supplementary-title">추가 구성 상품<span className="heading-tip"><Tip text="기존 가격군과 동일 상품으로 단정할 수 없는 구성은 별도 카드로 수집합니다. 7회 이상의 이력이 쌓이면 변동 분석에도 포함합니다." label="추가 상품 기준" /></span></h2></div></div>
       <div className="product-grid supplementary-grid">
         {products.sort((a, b) => productStats(a, dataEndDate).latest.price - productStats(b, dataEndDate).latest.price).map((product) => <ProductCard key={product.productId} product={product} dataEndDate={dataEndDate} isSupplementary />)}
       </div>
@@ -693,9 +716,9 @@ export default function App() {
         <div className="header-utilities">
           <div className="data-status"><span className="live-dot" /><Tip text={`메가마트 공개 판매가를 매일 수집합니다 · 마지막 수집 ${formatDate(dataEndDate, { year: 'numeric', month: 'long', day: 'numeric' })} · 상품별 1일 1개 가격을 100g 단위로 환산`} label="자료 기준과 수집일" align="r" /></div>
           <div className="header-actions" aria-label="서비스 도구">
-            <button type="button" className="header-action" onClick={shareDashboard}><ShareIcon />공유</button>
-            <button type="button" className="header-action" onClick={() => setIsNotificationDialogOpen(true)}><BellIcon />알림 설정</button>
-            <a className="header-action megamart-action" href="https://www.megamart.com/" target="_blank" rel="noreferrer"><ExternalIcon />메가마트 가기</a>
+            <button type="button" className="header-action share-action" onClick={shareDashboard} aria-label="공유"><ShareIcon /><span className="header-action-label">공유</span></button>
+            <button type="button" className="header-action alert-action" onClick={() => setIsNotificationDialogOpen(true)} aria-label="알림 설정"><BellIcon /><span className="header-action-label">알림 설정</span></button>
+            <a className="header-action megamart-action" href="https://www.megamart.com/" target="_blank" rel="noreferrer" aria-label="메가마트 가기"><ExternalIcon /><span className="header-action-label label-full">메가마트 가기</span><span className="header-action-label label-short" aria-hidden="true">메가마트</span></a>
           </div>
         </div>
       </header>
@@ -709,10 +732,7 @@ export default function App() {
       <section className="page-intro">
         <div>
           <p className="eyebrow">100g 단가 기록</p>
-          <h1>한우·삼겹살 가격 추이</h1>
-        </div>
-        <div className="method-tip">
-          <Tip text={'메가마트 공개 판매가를 상품별로 분리해 100g 단가로 환산한 일별 기록입니다. 기록 기준은 상품별 1일 1개 가격, 표시 단위는 원/100g이고, 그래프의 공백은 수집 기록이 없는 날짜입니다.'} label="기록 기준과 단위" align="r" />
+          <h1>한우·삼겹살 가격 추이<span className="title-tip"><Tip text={'메가마트 공개 판매가를 상품별로 분리해 100g 단가로 환산한 일별 기록입니다. 기록 기준은 상품별 1일 1개 가격, 표시 단위는 원/100g이고, 그래프의 공백은 수집 기록이 없는 날짜입니다.'} label="기록 기준과 단위" /></span></h1>
         </div>
       </section>
 
