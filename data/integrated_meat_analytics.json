@@ -1,8 +1,8 @@
 {
   "schema": "letsmeat.integrated_analytics.v1",
-  "generated_at": "2026-12-19T17:45:00.445259+09:00",
+  "generated_at": "2026-12-19T21:59:01.777461+09:00",
   "summary": {
-    "total_history_rows": 923,
+    "total_history_rows": 924,
     "unique_products_analyzed": 23,
     "kamis_retail_benchmarks": 146,
     "kamis_matched_products": 11,
@@ -559,9 +559,9 @@
       "product_id": "09161924",
       "name": "돼지 삼겹살 구이용 (국내산) 400g",
       "category": "한돈·돼지",
-      "latest_date": "2026-12-16",
+      "latest_date": "2026-12-19",
       "latest_100g_krw": 3975.0,
-      "observations": 14,
+      "observations": 15,
       "avg_7d_100g_krw": 3975.0,
       "avg_30d_100g_krw": 3975.0,
       "hist_min_100g_krw": 3975.0,
