@@ -229,3 +229,61 @@ footer .footer-links { display: flex; gap: var(--lds-sp-4, 16px); flex-wrap: wra
 @media (max-width: 780px) {
   .mobile-chart-hint { font-size: var(--lds-fs-caption, 12px); }
 }
+
+/* ============================================================================
+   2026-12-19 — UI 감사 2조(렛츠미트) 반영
+   · 홈 헤더에 마이페이지(./me.html) 진입 추가 — 320~540px는 아이콘만(빈 버튼 금지, §14.2)
+   · 768px 태블릿: 본문 폭을 넓혀(≤900) 상품 카드 3열
+   · 차트 가로 스크롤 막대 숨김(§26) · 작은 버튼/칩 터치 히트 영역 44px(§29-11)
+   ========================================================================== */
+.me-action { flex: 0 0 auto; }
+
+/* 차트 가로 스크롤 막대를 보이지 않게(§26-1) — 끌기·스크롤은 그대로 */
+.chart-scroll { scrollbar-width: none; -ms-overflow-style: none; }
+.chart-scroll::-webkit-scrollbar { display: none; }
+
+/* 작은 버튼·칩의 터치 히트 영역을 44px로 넓힌다(보이는 크기는 유지) */
+.segmented button, .header-action, .brand { position: relative; }
+.segmented button::after { content: ""; position: absolute; inset: -7px 0; }
+.header-action::after { content: ""; position: absolute; inset: -5px 0; }
+.brand::after { content: ""; position: absolute; inset: -8px 0; }
+@media (pointer: coarse) {
+  .header-action { min-height: var(--lds-hit, 44px); }
+}
+
+/* 768px 태블릿 — 모바일 1열 규칙(≤780)에 눌려 660px 한 줄로 비대해지던 본문을 넓히고 카드를 3열로 */
+@media (min-width: 600px) and (max-width: 900px) {
+  .page-shell { width: min(100% - 48px, 900px); }
+  .product-grid, .supplementary-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .product-focus { padding: var(--lds-sp-4, 16px) var(--lds-sp-3, 12px) var(--lds-sp-3, 12px); }
+  .product-card h3 { font-size: var(--lds-fs-sm, 14px); }
+  .product-price strong { font-size: 26px; }
+  .spark-dates { padding-left: 30px; }
+}
+@media (min-width: 700px) and (max-width: 900px) {
+  .hero-chart { padding: var(--lds-sp-6, 24px) var(--lds-sp-5, 20px) var(--lds-sp-4, 16px); }
+}
+
+/* ≤540px 헤더: 공유·알림 설정·마이페이지·메가마트는 아이콘만(§15 모바일 라벨 숨김), 메가마트는 421px 이상 글자 유지 */
+@media (max-width: 540px) {
+  .header-utilities { gap: 8px; }
+  .header-actions { gap: 2px; }
+  .header-action { width: 40px; padding: 0; gap: 0; justify-content: center; min-height: var(--lds-hit, 44px); }
+  .header-action .header-action-label { display: none; }
+  .header-action.megamart-action { width: auto; padding: 0 6px; gap: 4px; }
+  .header-action.megamart-action .header-action-label { display: inline; }
+  .header-action.megamart-action .label-full { display: none; }
+  .header-action.megamart-action .label-short { display: inline; }
+}
+@media (max-width: 420px) {
+  .header-action.megamart-action { width: 40px; padding: 0; gap: 0; }
+  .header-action.megamart-action .header-action-label { display: none; }
+  .header-utilities { gap: 6px; }
+}
+@media (max-width: 359px) {
+  .masthead { gap: 6px; }
+  .header-utilities { gap: 6px; }
+  .header-action { width: 38px; }
+  .brand-mark { width: 26px; height: 26px; }
+  .brand strong { font-size: 15px; }
+}

@@ -197,9 +197,19 @@ export function formatDate(isoDate, options = { month: 'short', day: 'numeric' }
     .format(new Date(`${isoDate}T12:00:00Z`));
 }
 
+/* LDS §27 — 화면 날짜는 `YY.MM.DD (요일)` (좁은 자리 축약형). 요일은 실제 날짜에서 계산한다. */
+const WEEKDAY_KO = ['일', '월', '화', '수', '목', '금', '토'];
+export function ksDate(isoDate) {
+  const d = new Date(`${isoDate}T12:00:00Z`);
+  if (Number.isNaN(d.getTime())) return String(isoDate || '');
+  const p = (n) => String(n).padStart(2, '0');
+  return `${String(d.getUTCFullYear()).slice(2)}.${p(d.getUTCMonth() + 1)}.${p(d.getUTCDate())} (${WEEKDAY_KO[d.getUTCDay()]})`;
+}
+
 export function formatChartLabel(key, unit) {
-  if (unit === 'day') return formatDate(key, { month: 'numeric', day: 'numeric' });
-  if (unit === 'month') return `${Number(key.slice(5, 7))}월`;
+  /* §27-5: 차트 축은 좁은 자리라 `MM.DD` 두 자리까지만 줄인다 */
+  if (unit === 'day') return `${key.slice(5, 7)}.${key.slice(8, 10)}`;
+  if (unit === 'month') return `${key.slice(2, 4)}.${key.slice(5, 7)}`;
   return `${key.slice(2, 4)} ${key.slice(5)}`;
 }
 

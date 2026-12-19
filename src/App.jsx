@@ -6,6 +6,7 @@ import {
   dateRange,
   formatChartLabel,
   formatDate,
+  ksDate,
   getProductSeries,
   latestDate,
   parseObservations,
@@ -56,6 +57,10 @@ function MeatIcon({ className = '' }) {
 
 function ExternalIcon() {
   return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M19 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5" /></svg>;
+}
+
+function UserIcon() {
+  return <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6" /><path d="M4.5 20a7.5 7.5 0 0 1 15 0" /></svg>;
 }
 
 function ShareIcon() {
@@ -203,7 +208,7 @@ function Sparkline({ product }) {
           return <span key={date}><b>{newMonth ? `${Number(date.slice(5, 7))}.${Number(date.slice(8, 10))}` : Number(date.slice(8, 10))}</b><i>{weekdayFor(date)}</i></span>;
         })}
       </div>
-      {activePoint && <div className={`spark-tooltip is-${activePoint.placement}`} role="status" style={{ left: activePoint.anchorX, top: activePoint.anchorY }}><strong>{number.format(activePoint.value)}원</strong><span>{formatDate(activePoint.date, { month: 'numeric', day: 'numeric' })} {weekdayFor(activePoint.date)}</span></div>}
+      {activePoint && <div className={`spark-tooltip is-${activePoint.placement}`} role="status" style={{ left: activePoint.anchorX, top: activePoint.anchorY }}><strong>{number.format(activePoint.value)}원</strong><span>{ksDate(activePoint.date)}</span></div>}
     </div>
   );
 }
@@ -228,7 +233,7 @@ function ProductCard({ product, dataEndDate, isActive = false, onSelect, isSuppl
       <p className={`product-change ${stats.change > 0 ? 'up' : stats.change < 0 ? 'down' : ''}`}>{changeLabel}</p>
     </div>
     <Sparkline product={product} />
-    <div className="record-meta"><span>{records.length === 1 ? '첫 수집 기록' : `최근 ${records.length}회 수집 기록`}</span><span>마지막 {formatDate(stats.latest.date, { month: 'numeric', day: 'numeric' })}</span></div>
+    <div className="record-meta"><span>{records.length === 1 ? '첫 수집 기록' : `최근 ${records.length}회 수집 기록`}</span><span>마지막 {ksDate(stats.latest.date)}</span></div>
     <dl className="product-stats">
       <div><dt>최저</dt><dd>{number.format(stats.minimum)}원</dd></div>
       <div><dt>최고</dt><dd>{number.format(stats.maximum)}원</dd></div>
@@ -258,7 +263,9 @@ function PriceChart({ series, selectedProduct, onPoint }) {
   const [width, setWidth] = useState(980);
   // The coordinates use the *same* aspect ratio as the rendered canvas.
   // That fills the card while preserving circular data points as circles.
-  const pad = { top: 34, right: 0, bottom: 42, left: 0 };
+  // 2026-12-19: 축 라벨을 플롯 바깥 여백(64px)에 두어 데이터 선이 글자를 가로지르지 않게 한다.
+  const pad = { top: 34, right: 64, bottom: 42, left: 64 };
+  const plotRight = width - pad.right; 
   const allValues = series.products.flatMap((product) => product.values).filter(Number.isFinite);
   const min = Math.min(...allValues);
   const max = Math.max(...allValues);
@@ -330,11 +337,8 @@ function PriceChart({ series, selectedProduct, onPoint }) {
         </defs>
         {yTicks.map((tick) => {
           const y = yFor(tick);
-          return <g key={tick}><line x1={pad.left} x2={width - pad.right} y1={y} y2={y} className="grid-line" /><text x="5" y={y + 4} textAnchor="start" className="axis-label">{number.format(Math.round(tick))}</text><text x={width - 5} y={y + 4} textAnchor="end" className="axis-label axis-label-mobile">{number.format(Math.round(tick))}</text></g>;
+          return <line key={`grid-${tick}`} x1={pad.left} x2={plotRight} y1={y} y2={y} className="grid-line" />;
         })}
-        {series.keys.map((key, index) => (index % labelStep === 0 || index === series.keys.length - 1) && (
-          <text key={key} x={xFor(index)} y={height - 15} textAnchor={index === 0 ? 'start' : index === series.keys.length - 1 ? 'end' : 'middle'} className="axis-label">{formatChartLabel(key, series.unit)}</text>
-        ))}
         {series.products.map((product) => {
           const color = seriesColor(product, series.products);
           const dimmed = selectedProduct && product.productId !== selectedProduct;
@@ -349,6 +353,14 @@ function PriceChart({ series, selectedProduct, onPoint }) {
             {points.filter(Boolean).map(([x, y, value, index]) => <circle key={index} className="chart-hit-point" cx={x} cy={y} r="8" fill="transparent" onPointerEnter={(event) => reportPoint(event, product, value, series.keys[index], x, y, index)} onPointerDown={(event) => reportPoint(event, product, value, series.keys[index], x, y, index)} onFocus={(event) => reportPoint(event, product, value, series.keys[index], x, y, index)} onBlur={() => onPoint(null)} tabIndex="0"><title>{`${shortName(product.name)} · ${formatChartLabel(series.keys[index], series.unit)} · ${number.format(value)}원`}</title></circle>)}
           </g>;
         })}
+        {/* 축 라벨은 데이터 선 위에 마지막으로 그린다 — 선이 라벨을 가로지르지 않게(§20) */}
+        {yTicks.map((tick) => {
+          const y = yFor(tick);
+          return <g key={tick}><text x={pad.left - 10} y={y + 4} textAnchor="end" className="axis-label">{number.format(Math.round(tick))}</text><text x={plotRight + 10} y={y + 4} textAnchor="start" className="axis-label axis-label-mobile">{number.format(Math.round(tick))}</text></g>;
+        })}
+        {series.keys.map((key, index) => (index % labelStep === 0 || index === series.keys.length - 1) && (
+          <text key={key} x={xFor(index)} y={height - 15} textAnchor={index === 0 ? 'start' : index === series.keys.length - 1 ? 'end' : 'middle'} className="axis-label">{formatChartLabel(key, series.unit)}</text>
+        ))}
       </svg>
       </div>
       </div>
@@ -396,8 +408,8 @@ function CollectionTimeline({ observations, dataEndDate }) {
       <div className="collection-days">
         {dates.map((date) => {
           const count = counts.get(date) ?? 0;
-          return <div className={count ? 'collection-day is-recorded' : 'collection-day'} key={date} title={`${date}: ${count}개 기록`}>
-            <time dateTime={date}>{Number(date.slice(5, 7))}.{Number(date.slice(8, 10))}</time>
+          return <div className={count ? 'collection-day is-recorded' : 'collection-day'} key={date} title={`${date.slice(0, 4)}.${date.slice(5, 7)}.${date.slice(8, 10)} (${weekdayFor(date)}): ${count}개 기록`}>
+            <time dateTime={date}>{date.slice(5, 7)}.{date.slice(8, 10)}</time>
             <strong>{count || '–'}</strong>
           </div>;
         })}
@@ -698,7 +710,7 @@ export default function App() {
       <main className="state-screen" role="alert">
         <p>가격 기록을 불러오지 못했습니다</p>
         <span>{error}</span>
-        {lastSeen && <span>마지막으로 확인된 가격 기록: {/^\d{4}-\d{2}-\d{2}$/.test(lastSeen) ? lastSeen.replace(/-/g, '.') : lastSeen}</span>}
+        {lastSeen && <span>마지막으로 확인된 가격 기록: {/^\d{4}-\d{2}-\d{2}$/.test(lastSeen) ? ksDate(lastSeen) : lastSeen}</span>}
         <button type="button" className="state-retry" onClick={() => setReloadKey((k) => k + 1)}>다시 시도</button>
       </main>
     );
@@ -714,17 +726,18 @@ export default function App() {
           <span><small>한우·삼겹살 가격 기록</small><strong>렛츠미트</strong></span>
         </a>
         <div className="header-utilities">
-          <div className="data-status"><span className="live-dot" /><Tip text={`메가마트 공개 판매가를 매일 수집합니다 · 마지막 수집 ${formatDate(dataEndDate, { year: 'numeric', month: 'long', day: 'numeric' })} · 상품별 1일 1개 가격을 100g 단위로 환산`} label="자료 기준과 수집일" align="r" /></div>
+          <div className="data-status"><span className="live-dot" /><Tip text={`메가마트 공개 판매가를 매일 수집합니다 · 마지막 수집 ${ksDate(dataEndDate)} · 상품별 1일 1개 가격을 100g 단위로 환산`} label="자료 기준과 수집일" align="r" /></div>
           <div className="header-actions" aria-label="서비스 도구">
             <button type="button" className="header-action share-action" onClick={shareDashboard} aria-label="공유"><ShareIcon /><span className="header-action-label">공유</span></button>
             <button type="button" className="header-action alert-action" onClick={() => setIsNotificationDialogOpen(true)} aria-label="알림 설정"><BellIcon /><span className="header-action-label">알림 설정</span></button>
             <a className="header-action megamart-action" href="https://www.megamart.com/" target="_blank" rel="noreferrer" aria-label="메가마트 가기"><ExternalIcon /><span className="header-action-label label-full">메가마트 가기</span><span className="header-action-label label-short" aria-hidden="true">메가마트</span></a>
+            <a className="header-action me-action" href="./me.html" aria-label="마이페이지"><UserIcon /><span className="header-action-label">마이페이지</span></a>
           </div>
         </div>
       </header>
       {dataAgeDays > DATA_STALE_AFTER_DAYS && (
         <p role="status" style={{ margin: '0 0 4px', padding: '10px 14px', borderRadius: 10, border: '1px solid #f0d9a0', background: '#fff8e6', color: '#7a5b12', fontSize: 13, lineHeight: 1.5 }}>
-          오래된 데이터입니다. 메가마트에서 직접 가격을 확인해 주세요. <Tip text={`7일 넘게 갱신이 없으면 오래된 데이터로 표시합니다. 마지막 수집 ${formatDate(dataEndDate, { year: 'numeric', month: 'long', day: 'numeric' })} 기준입니다.`} label="오래된 데이터 기준" />
+          오래된 데이터입니다. 메가마트에서 직접 가격을 확인해 주세요. <Tip text={`7일 넘게 갱신이 없으면 오래된 데이터로 표시합니다. 마지막 수집 ${ksDate(dataEndDate)} 기준입니다.`} label="오래된 데이터 기준" />
         </p>
       )}
       {shareMessage && <div className="share-toast" role="status">{shareMessage}</div>}
