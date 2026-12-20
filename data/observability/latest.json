@@ -1,26 +1,26 @@
 {
   "schema": "lets_observability_v1",
-  "run_id": "meat-20261220T130519Z",
-  "observed_at": "2026-12-20T13:05:19.619784+00:00",
+  "run_id": "meat-20261220T155559Z",
+  "observed_at": "2026-12-20T15:55:59.894097+00:00",
   "service_id": "meat",
   "source": "megamart + kamis.or.kr",
   "stages": {
     "collect": {
       "status": "success",
-      "ok": 1082,
+      "ok": 1093,
       "external_fetched": 146,
-      "ledger_verified": 936,
+      "ledger_verified": 947,
       "artifact": true
     },
     "analyze": {
       "status": "success",
       "ok": 11,
-      "detail": "메가마트 936건 × KAMIS 기준 146행 교차 11건"
+      "detail": "메가마트 947건 × KAMIS 기준 146행 교차 11건"
     },
     "quality": {
       "status": "attention",
       "quality_issue_count": 1,
-      "detail": "KAMIS 기준일 2026-12-02(18.9일 전)"
+      "detail": "KAMIS 기준일 2026-12-02(19.0일 전)"
     },
     "publish": {
       "status": "success",
@@ -29,25 +29,25 @@
     "kamis": {
       "status": "stale",
       "benchmark_date": "2026-12-02",
-      "age_days": 18.9,
+      "age_days": 19.0,
       "file_generated_at": "2026-12-03T10:02:10.048684+09:00",
-      "file_age_hours": 420.1,
+      "file_age_hours": 422.9,
       "detail": "정기 수집 작업 없음 — data/kamis_benchmark.json 은 마지막 생성 파일 그대로"
     }
   },
   "counts": {
-    "records": 936,
-    "unique_records": 936,
+    "records": 947,
+    "unique_records": 947,
     "kamis_retail_rows": 146,
     "megamart_vs_kamis": 11,
     "kamis_benchmark_rows": 68,
     "kamis_latest_date": "2026-12-02",
-    "kamis_age_days": 18.9,
-    "increment": 12,
-    "increment_date": "2026-12-20"
+    "kamis_age_days": 19.0,
+    "increment": 11,
+    "increment_date": "2026-12-21"
   },
   "artifacts": {
-    "history": "7379cc5bc61f44e656072d4f98accde3ea97307aadcbf8f527f09f8969d18dfc",
+    "history": "c1eba3c318c4982b3dd4a7032d964ebac3826aa0b3abb39947006d823444bf1d",
     "kamis": "2d270ca42b84a9040bbeee12b62329ea535024473d1c6677765cbacbfa54bd2a"
   },
   "note": "Persisted MegaMart price history cross-validated against aT KAMIS retail benchmark (KAMIS 기준일과 경과일을 함께 기록)."
