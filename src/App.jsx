@@ -590,7 +590,7 @@ function NotificationDialog({ products, onClose }) {
   };
 
   return (
-    <div className="dialog-backdrop lds-bd" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
+    <div className="dialog-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
       <section className="notification-dialog" role="dialog" aria-modal="true" aria-labelledby="notification-title">
         <button type="button" className="dialog-close" onClick={onClose} aria-label="알림 설정 닫기"><CloseIcon /></button>
         <div className="dialog-icon"><BellIcon /></div>
