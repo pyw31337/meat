@@ -14,6 +14,7 @@ import {
   recentRecords,
   shortName,
 } from './lib/priceData';
+import { whenMotion } from './lib/motion';
 import { PUSH_CONFIG } from './pushConfig';
 
 const RANGE_OPTIONS = [
@@ -77,6 +78,76 @@ function CloseIcon() {
 
 function dealsAtThreshold(products) {
   return products.filter((product) => productStats(product).latest.price <= ALERT_THRESHOLDS[product.category]);
+}
+
+/* LDS §32-5 숫자 굴리기 — React 가 자식 노드를 직접 관리하지 않도록 빈 span 에 두고
+   값이 바뀔 때마다 공용 SDK 의 LDSMotion.rollNumber 로 굴린다. */
+function RollNumber({ value }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return undefined;
+    const text = String(value);
+    if (!el.textContent) el.textContent = text;
+    if (window.LDSMotion) {
+      window.LDSMotion.rollNumber(el, text);
+      return undefined;
+    }
+    if (el.textContent !== text) el.textContent = text;
+    const cancel = whenMotion((motion) => motion.rollNumber(el, text));
+    return () => { if (typeof cancel === 'function') cancel(); };
+  }, [value]);
+  return <span ref={ref} className="lds-roll-num" data-lds-roll />;
+}
+
+/* LDS §32-6 뼈대 먼저 보이기 — 데이터 로딩 중 실제 레이아웃과 닮은 스켈레톤 */
+function LoadingSkeleton() {
+  const bar = (style) => <span className="lds-skeleton" aria-hidden="true" style={style} />;
+  return (
+    <main className="page-shell" role="status" aria-busy="true" aria-label="가격 기록을 불러오는 중입니다">
+      <span style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clipPath: 'inset(50%)', whiteSpace: 'nowrap', margin: -1 }}>가격 기록을 불러오는 중입니다</span>
+      <header className="masthead">
+        <span className="brand" aria-hidden="true">
+          <span className="brand-mark"><MeatIcon /></span>
+          <span><small>한우·삼겹살 가격 기록</small><strong>렛츠미트</strong></span>
+        </span>
+      </header>
+      <section className="page-intro" aria-hidden="true">
+        <div>
+          {bar({ width: 96, height: 12 })}
+          {bar({ width: 'min(440px, 88%)', height: 44, marginTop: 14, borderRadius: 10 })}
+        </div>
+      </section>
+      <section className="overview-grid" aria-hidden="true">
+        {[0, 1, 2, 3].map((key) => (
+          <article key={key}>
+            {bar({ width: '48%', height: 12 })}
+            {bar({ width: '62%', height: 28, marginTop: 10, borderRadius: 8 })}
+            {bar({ width: '84%', height: 12, marginTop: 8 })}
+          </article>
+        ))}
+      </section>
+      <section className="hero-chart card-surface" aria-hidden="true">
+        {bar({ width: '38%', height: 22 })}
+        {bar({ width: '100%', height: 300, marginTop: 18, borderRadius: 12 })}
+      </section>
+      <section className="product-section" aria-hidden="true">
+        {bar({ width: '30%', height: 22 })}
+        <div className="product-grid">
+          {[0, 1, 2, 3].map((key) => (
+            <article className="product-card" key={key}>
+              <div style={{ padding: 16 }}>
+                {bar({ width: '36%', height: 12 })}
+                {bar({ width: '74%', height: 18, marginTop: 10 })}
+                {bar({ width: '58%', height: 30, marginTop: 10, borderRadius: 8 })}
+                {bar({ width: '100%', height: 84, marginTop: 14, borderRadius: 8 })}
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+    </main>
+  );
 }
 
 function pushConfig() {
@@ -229,7 +300,7 @@ function ProductCard({ product, dataEndDate, isActive = false, onSelect, isSuppl
     </div>
     <h3 title={product.name}>{shortName(product.name)}</h3>
     <div className="product-price-row">
-      <div className="product-price"><strong>{number.format(stats.latest.price)}</strong><span>원 / 100g</span></div>
+      <div className="product-price"><strong><RollNumber value={number.format(stats.latest.price)} /></strong><span>원 / 100g</span></div>
       <p className={`product-change ${stats.change > 0 ? 'up' : stats.change < 0 ? 'down' : ''}`}>{changeLabel}</p>
     </div>
     <Sparkline product={product} />
@@ -248,8 +319,21 @@ function ProductCard({ product, dataEndDate, isActive = false, onSelect, isSuppl
         type="button"
         className="product-focus"
         aria-pressed={isActive}
+        data-lds-heart="true"
+        data-lds-burst-size="104"
         aria-label={`${shortName(product.name)} ${isActive ? '선택 해제' : '그래프에 선택'}`}
-        onClick={onSelect}
+        onClick={(event) => {
+          const button = event.currentTarget;
+          /* LDS §32-1 하트 터뜨리기 — 새로 선택할 때만 카드 위에서 1회.
+             React 가 aria-pressed 를 동기 반영하면 끄기 클릭에서 SDK 자동 훅이
+             터뜨릴 수 있으므로, 이벤트 전파를 막고 여기서만 직접 부른다. */
+          event.stopPropagation();
+          if (!isActive) {
+            button.setAttribute('aria-pressed', 'true');
+            whenMotion((motion) => motion.heartBurst(button, { size: 104 }));
+          }
+          onSelect();
+        }}
       >{cardContents}</button> : <div className="product-focus product-static">{cardContents}</div>}
       {priceUrl && <a href={priceUrl} target="_blank" rel="noreferrer" className="buy-link">상품 보기 <span aria-hidden="true">↗</span></a>}
     </article>
@@ -438,17 +522,21 @@ function NotificationDialog({ products, onClose }) {
   const hasPushServer = Boolean(config.subscribeUrl && config.vapidPublicKey);
   const matchingProducts = dealsAtThreshold(products);
 
-  const enableNotifications = async () => {
+  const enableNotifications = async (button) => {
     if (!('Notification' in window) || !('serviceWorker' in navigator)) {
       setStatus('이 브라우저에서는 웹 알림을 지원하지 않습니다. 최신 Safari, Chrome, 삼성 인터넷 또는 Whale에서 다시 시도해 주세요.');
+      whenMotion((motion) => motion.shake(button));
       return;
     }
 
     setIsWorking(true);
+    whenMotion((motion) => motion.setButtonLoading(button, true));
+    let succeeded = false;
     try {
       const permission = await Notification.requestPermission();
       if (permission !== 'granted') {
         setStatus('알림 권한이 허용되지 않았습니다. 브라우저 또는 앱 설정에서 이 사이트의 알림을 허용해 주세요.');
+        whenMotion((motion) => motion.shake(button));
         return;
       }
 
@@ -470,6 +558,7 @@ function NotificationDialog({ products, onClose }) {
 
       if (!hasPushServer) {
         setStatus('이 기기의 알림 권한을 허용했습니다. 다만 앱이 닫힌 뒤 모든 기기에 가격 알림을 보내려면 푸시 발송 서버 연결이 필요합니다.');
+        succeeded = true;
         return;
       }
 
@@ -487,15 +576,21 @@ function NotificationDialog({ products, onClose }) {
       });
       if (!response.ok) throw new Error('구독 정보를 저장하지 못했습니다.');
       setStatus('이 기기를 가격 알림 대상에 등록했습니다. 조건 충족 시 설치된 앱으로 알림을 보냅니다.');
+      succeeded = true;
     } catch (notificationError) {
       setStatus(notificationError.message || '알림 설정 중 오류가 발생했습니다.');
+      whenMotion((motion) => motion.shake(button));
     } finally {
       setIsWorking(false);
+      whenMotion((motion) => {
+        motion.setButtonLoading(button, false);
+        if (succeeded) motion.setButtonDone(button, { resetAfter: 1600 });
+      });
     }
   };
 
   return (
-    <div className="dialog-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
+    <div className="dialog-backdrop lds-bd" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
       <section className="notification-dialog" role="dialog" aria-modal="true" aria-labelledby="notification-title">
         <button type="button" className="dialog-close" onClick={onClose} aria-label="알림 설정 닫기"><CloseIcon /></button>
         <div className="dialog-icon"><BellIcon /></div>
@@ -503,9 +598,9 @@ function NotificationDialog({ products, onClose }) {
         <h2 id="notification-title">가격 알림 설정</h2>
         <p>삼겹살은 <strong>100g당 1,700원 이하</strong>, 한우는 <strong>100g당 7,000원 이하</strong>일 때 알림을 받습니다.</p>
         <div className="notification-status"><span>{hasPushServer ? '발송 서버 연결됨' : '발송 서버 연결 필요'}</span><b>{matchingProducts.length ? `현재 ${matchingProducts.length}개 상품이 조건을 충족했습니다.` : '현재 조건을 충족한 상품이 없습니다. 아직 목표 가격에 도달한 상품이 없어요. 알림을 설정해 두면 조건에 맞을 때 알려드려요.'}</b></div>
-        <button type="button" className="notification-enable" onClick={enableNotifications} disabled={isWorking}>{isWorking ? '알림 설정 중…' : '이 기기 알림 설정'}</button>
+        <button type="button" className="notification-enable" onClick={(event) => enableNotifications(event.currentTarget)} disabled={isWorking}>이 기기 알림 설정</button>
         <p className="notification-help">iPhone/iPad에서는 Safari에서 ‘홈 화면에 추가’로 설치한 뒤 앱 안에서 알림을 설정할 수 있습니다.</p>
-        {status && <p className="notification-message" role="status">{status}</p>}
+        {status && <p className="notification-message" role="status" aria-live="polite">{status}</p>}
       </section>
     </div>
   );
@@ -605,6 +700,26 @@ export default function App() {
   const [hoveredPoint, setHoveredPoint] = useState(null);
   const [isNotificationDialogOpen, setIsNotificationDialogOpen] = useState(false);
   const [shareMessage, setShareMessage] = useState('');
+  const pageContentRef = useRef(null);
+
+  /* LDS §32-7 당기면 늘어나기 — 맨 위에서 아래로 당기면 가격 기록을 다시 불러온다.
+     html(documentElement)의 scrollTop 을 SDK 가 확인하므로 창 스크롤에서도 안전하다. */
+  useEffect(() => {
+    if (!loaded || !observations.length) return undefined;
+    const content = pageContentRef.current;
+    if (!content) return undefined;
+    const cancel = whenMotion((motion) => {
+      /* DOMContentLoaded 의 자동 훅은 html.firstElementChild(head)를 내용으로 잡으므로,
+         속성은 직접 바인드하기 직전에 붙인다. */
+      document.documentElement.setAttribute('data-lds-pull', '64');
+      motion.bindPull(document.documentElement, {
+        content,
+        threshold: 64,
+        onRefresh: () => setReloadKey((key) => key + 1),
+      });
+    });
+    return () => { if (typeof cancel === 'function') cancel(); };
+  }, [loaded, observations.length]);
 
   useEffect(() => {
     let cancelled = false;
@@ -679,7 +794,8 @@ export default function App() {
     return () => window.clearTimeout(timeout);
   }, [shareMessage]);
 
-  const shareDashboard = async () => {
+  const shareDashboard = async (button) => {
+    const markDone = () => whenMotion((motion) => motion.setButtonDone(button, { resetAfter: 1600 }));
     const shareData = {
       title: '렛츠미트',
       text: '한우 등심과 삼겹살의 100g당 가격 추이를 확인하세요.',
@@ -689,8 +805,12 @@ export default function App() {
       try {
         await navigator.share(shareData);
         setShareMessage('공유 메뉴를 열었습니다. 카카오톡을 선택하면 미리보기 이미지와 설명이 함께 표시됩니다.');
+        markDone();
       } catch (shareError) {
-        if (shareError.name !== 'AbortError') setShareMessage('공유 메뉴를 열지 못했습니다. URL을 복사해 공유해 주세요.');
+        if (shareError.name !== 'AbortError') {
+          setShareMessage('공유 메뉴를 열지 못했습니다. URL을 복사해 공유해 주세요.');
+          whenMotion((motion) => motion.shake(button));
+        }
       }
       return;
     }
@@ -698,9 +818,23 @@ export default function App() {
     try {
       await navigator.clipboard.writeText(window.location.href);
       setShareMessage('공유 링크를 복사했습니다. 카카오톡 대화창에 붙여넣어 공유할 수 있습니다.');
+      markDone();
     } catch {
       setShareMessage('이 브라우저에서는 자동 복사를 지원하지 않습니다. 주소창의 URL을 복사해 주세요.');
+      whenMotion((motion) => motion.shake(button));
     }
+  };
+
+  /* LDS §32-2 그 자리에서 펩치기 — 알림 설정 모달을 누른 버튼 자리에서 펩쳐 낸다 */
+  const openNotifications = (event) => {
+    const source = event.currentTarget;
+    const open = () => new Promise((resolve) => {
+      setIsNotificationDialogOpen(true);
+      requestAnimationFrame(() => requestAnimationFrame(resolve));
+    });
+    const motion = typeof window !== 'undefined' ? window.LDSMotion : null;
+    if (motion && typeof motion.expandInPlace === 'function') motion.expandInPlace(source, open, { target: '.notification-dialog' });
+    else open();
   };
 
   if (error) {
@@ -711,15 +845,16 @@ export default function App() {
         <p>가격 기록을 불러오지 못했습니다</p>
         <span>{error}</span>
         {lastSeen && <span>마지막으로 확인된 가격 기록: {/^\d{4}-\d{2}-\d{2}$/.test(lastSeen) ? ksDate(lastSeen) : lastSeen}</span>}
-        <button type="button" className="state-retry" onClick={() => setReloadKey((k) => k + 1)}>다시 시도</button>
+        <button type="button" className="state-retry" onClick={(event) => { const button = event.currentTarget; whenMotion((motion) => motion.setButtonLoading(button, true)); setReloadKey((k) => k + 1); }}>다시 시도</button>
       </main>
     );
   }
-  if (!loaded) return <main className="state-screen" role="status"><div className="loading-orb" /><p>가격 기록을 불러오는 중입니다</p></main>;
+  if (!loaded) return <LoadingSkeleton />;
   if (!observations.length) return <main className="state-screen"><p>아직 쌓인 가격 기록이 없습니다</p><span>수집이 시작되면 이 화면에 상품별 가격이 표시됩니다.</span></main>;
 
   return (
     <main className="page-shell">
+      <div className="page-content" ref={pageContentRef}>
       <header className="masthead">
         <a className="brand" href="./" aria-label="렛츠미트 첫 화면">
           <span className="brand-mark"><MeatIcon /></span>
@@ -728,8 +863,8 @@ export default function App() {
         <div className="header-utilities">
           <div className="data-status"><span className="live-dot" /><Tip text={`메가마트 공개 판매가를 매일 수집합니다 · 마지막 수집 ${ksDate(dataEndDate)} · 상품별 1일 1개 가격을 100g 단위로 환산`} label="자료 기준과 수집일" align="r" /></div>
           <div className="header-actions" aria-label="서비스 도구">
-            <button type="button" className="header-action share-action" onClick={shareDashboard} aria-label="공유"><ShareIcon /><span className="header-action-label">공유</span></button>
-            <button type="button" className="header-action alert-action" onClick={() => setIsNotificationDialogOpen(true)} aria-label="알림 설정"><BellIcon /><span className="header-action-label">알림 설정</span></button>
+            <button type="button" className="header-action share-action" onClick={(event) => shareDashboard(event.currentTarget)} aria-label="공유"><ShareIcon /><span className="header-action-label">공유</span></button>
+            <button type="button" className="header-action alert-action" onClick={openNotifications} aria-label="알림 설정"><BellIcon /><span className="header-action-label">알림 설정</span></button>
             <a className="header-action megamart-action" href="https://www.megamart.com/" target="_blank" rel="noreferrer" aria-label="메가마트 가기"><ExternalIcon /><span className="header-action-label label-full">메가마트 가기</span><span className="header-action-label label-short" aria-hidden="true">메가마트</span></a>
             <a className="header-action me-action" href="./me.html" aria-label="마이페이지"><UserIcon /><span className="header-action-label">마이페이지</span></a>
           </div>
@@ -750,10 +885,10 @@ export default function App() {
       </section>
 
       <section className="overview-grid" aria-label="가격 기록 요약">
-        <article><span>비교 상품군</span><strong>{coreProducts.length}<small>개</small></strong><p>한우 {overview.beefCount}개 · 삼겹살 {overview.porkCount}개 {overview.supplementaryCount ? `· 추가 ${overview.supplementaryCount}개` : ''}</p></article>
-        <article><span>최근 관측 가격군</span><strong>{overview.latestCount}<small>개</small></strong></article>
-        <article><span>최근 7일 기록</span><strong>{overview.recordedDays}<small> / 7일</small></strong></article>
-        <article><span>최근 7회 가격 변동</span><strong className="movement"><b>↑ {overview.rising}</b><b>↓ {overview.falling}</b></strong><p>비교 가능한 상품 기준</p></article>
+        <article><span>비교 상품군</span><strong><RollNumber value={coreProducts.length} /><small>개</small></strong><p>한우 {overview.beefCount}개 · 삼겹살 {overview.porkCount}개 {overview.supplementaryCount ? `· 추가 ${overview.supplementaryCount}개` : ''}</p></article>
+        <article><span>최근 관측 가격군</span><strong><RollNumber value={overview.latestCount} /><small>개</small></strong></article>
+        <article><span>최근 7일 기록</span><strong><RollNumber value={overview.recordedDays} /><small> / 7일</small></strong></article>
+        <article><span>최근 7회 가격 변동</span><strong className="movement"><b>↑ <RollNumber value={overview.rising} /></b><b>↓ <RollNumber value={overview.falling} /></b></strong><p>비교 가능한 상품 기준</p></article>
       </section>
 
       <section className="control-deck" aria-label="그래프 필터">
@@ -772,7 +907,7 @@ export default function App() {
           <div className="legend" aria-label="그래프 범례"><span><i className="legend-dot beef" />한우</span><span><i className="legend-dot pork" />삼겹살</span></div>
         </div>
         <PriceChart series={currentSeries} selectedProduct={selectedProduct} onPoint={setHoveredPoint} />
-        <div className="chart-footnote"><Tip text="가격 단위는 원/100g이고, 기록이 없는 날짜는 선으로 연결하지 않습니다. 상품을 누르면 그 상품이 강조됩니다." label="그래프 읽는 법" align="r" /><span>{currentSeries.keys.length}개 기간</span></div>
+        <div className="chart-footnote"><Tip text="가격 단위는 원/100g이고, 기록이 없는 날짜는 선으로 연결하지 않습니다. 상품을 누르면 그 상품이 강조됩니다." label="그래프 읽는 법" align="r" /><span><RollNumber value={currentSeries.keys.length} />개 기간</span></div>
         {hoveredPoint && <div className={`chart-tooltip is-${hoveredPoint.placement}`} style={{ left: hoveredPoint.anchorX, top: hoveredPoint.anchorY }}><strong>{shortName(hoveredPoint.product.name)}</strong><span>{formatChartLabel(hoveredPoint.key, unit)} · {number.format(hoveredPoint.value)}원</span></div>}
       </section>
 
@@ -791,6 +926,7 @@ export default function App() {
       </section>
 
       <footer><span>렛츠미트</span><div className="footer-links"><a href="https://github.com/pyw31337/meat" target="_blank" rel="noreferrer">데이터와 수집 방식 보기 ↗</a></div></footer>
+      </div>
       {isNotificationDialogOpen && <NotificationDialog products={coreProducts} onClose={() => setIsNotificationDialogOpen(false)} />}
     </main>
   );
