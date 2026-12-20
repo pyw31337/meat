@@ -1,7 +1,7 @@
 {
   "schema": "lets_observability_v1",
-  "run_id": "meat-20261220T084900Z",
-  "observed_at": "2026-12-20T08:49:00.821909+00:00",
+  "run_id": "meat-20261220T130519Z",
+  "observed_at": "2026-12-20T13:05:19.619784+00:00",
   "service_id": "meat",
   "source": "megamart + kamis.or.kr",
   "stages": {
@@ -20,7 +20,7 @@
     "quality": {
       "status": "attention",
       "quality_issue_count": 1,
-      "detail": "KAMIS 기준일 2026-12-02(18.7일 전)"
+      "detail": "KAMIS 기준일 2026-12-02(18.9일 전)"
     },
     "publish": {
       "status": "success",
@@ -29,9 +29,9 @@
     "kamis": {
       "status": "stale",
       "benchmark_date": "2026-12-02",
-      "age_days": 18.7,
+      "age_days": 18.9,
       "file_generated_at": "2026-12-03T10:02:10.048684+09:00",
-      "file_age_hours": 415.8,
+      "file_age_hours": 420.1,
       "detail": "정기 수집 작업 없음 — data/kamis_benchmark.json 은 마지막 생성 파일 그대로"
     }
   },
@@ -42,7 +42,7 @@
     "megamart_vs_kamis": 11,
     "kamis_benchmark_rows": 68,
     "kamis_latest_date": "2026-12-02",
-    "kamis_age_days": 18.7,
+    "kamis_age_days": 18.9,
     "increment": 12,
     "increment_date": "2026-12-20"
   },
