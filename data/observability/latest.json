@@ -1,26 +1,26 @@
 {
   "schema": "lets_observability_v1",
-  "run_id": "meat-20261221T095130Z",
-  "observed_at": "2026-12-21T09:51:30.772166+00:00",
+  "run_id": "meat-20261221T164207Z",
+  "observed_at": "2026-12-21T16:42:07.308556+00:00",
   "service_id": "meat",
   "source": "megamart + kamis.or.kr",
   "stages": {
     "collect": {
       "status": "success",
-      "ok": 1093,
+      "ok": 1104,
       "external_fetched": 146,
-      "ledger_verified": 947,
+      "ledger_verified": 958,
       "artifact": true
     },
     "analyze": {
       "status": "success",
       "ok": 11,
-      "detail": "메가마트 947건 × KAMIS 기준 146행 교차 11건"
+      "detail": "메가마트 958건 × KAMIS 기준 146행 교차 11건"
     },
     "quality": {
       "status": "attention",
       "quality_issue_count": 1,
-      "detail": "KAMIS 기준일 2026-12-02(19.8일 전)"
+      "detail": "KAMIS 기준일 2026-12-02(20.1일 전)"
     },
     "publish": {
       "status": "success",
@@ -29,25 +29,25 @@
     "kamis": {
       "status": "stale",
       "benchmark_date": "2026-12-02",
-      "age_days": 19.8,
+      "age_days": 20.1,
       "file_generated_at": "2026-12-03T10:02:10.048684+09:00",
-      "file_age_hours": 440.8,
+      "file_age_hours": 447.7,
       "detail": "정기 수집 작업 없음 — data/kamis_benchmark.json 은 마지막 생성 파일 그대로"
     }
   },
   "counts": {
-    "records": 947,
-    "unique_records": 947,
+    "records": 958,
+    "unique_records": 958,
     "kamis_retail_rows": 146,
     "megamart_vs_kamis": 11,
     "kamis_benchmark_rows": 68,
     "kamis_latest_date": "2026-12-02",
-    "kamis_age_days": 19.8,
+    "kamis_age_days": 20.1,
     "increment": 11,
-    "increment_date": "2026-12-21"
+    "increment_date": "2026-12-22"
   },
   "artifacts": {
-    "history": "c1eba3c318c4982b3dd4a7032d964ebac3826aa0b3abb39947006d823444bf1d",
+    "history": "d800676c9dfb2e1288933a76d1580a20bc04da19319c90381b0dc8970238283d",
     "kamis": "2d270ca42b84a9040bbeee12b62329ea535024473d1c6677765cbacbfa54bd2a"
   },
   "note": "Persisted MegaMart price history cross-validated against aT KAMIS retail benchmark (KAMIS 기준일과 경과일을 함께 기록)."
