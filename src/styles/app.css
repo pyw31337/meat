@@ -60,7 +60,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid #1b73c9; outline-offs
 .control-deck { display: flex; align-items: center; justify-content: space-between; gap: var(--lds-sp-3, 12px); flex-wrap: wrap; margin-bottom: var(--lds-sp-4, 16px); }
 .control-groups { display: flex; gap: var(--lds-sp-2, 8px); flex-wrap: wrap; }
 .segmented { display: inline-flex; gap: 2px; padding: var(--lds-sp-1, 4px); background: #e8edf2; border: 1px solid #dbe2e8; border-radius: var(--lds-r-md, 10px); }
-.segmented button { appearance: none; border: 0; border-radius: var(--lds-r-md, 10px); padding: var(--lds-sp-2, 8px) var(--lds-sp-3, 12px); background: transparent; color: #697787; cursor: pointer; font-size: var(--lds-fs-caption, 12px); font-weight: 600; transition: background .18s ease, color .18s ease, box-shadow .18s ease; }
+.segmented button { appearance: none; border: 0; border-radius: calc(var(--lds-r-md, 10px) - var(--lds-sp-1, 4px)); padding: var(--lds-sp-2, 8px) var(--lds-sp-3, 12px); background: transparent; color: #697787; cursor: pointer; font-size: var(--lds-fs-caption, 12px); font-weight: 600; transition: background .18s ease, color .18s ease, box-shadow .18s ease; }
 .segmented button.is-selected { background: #fff; box-shadow: 0 1px 3px rgba(23, 33, 43, .12); color: #1b2732; font-weight: 800; }.segmented button.is-selected.beef { color: #bb3d2f; }.segmented button.is-selected.pork { color: #2169af; }.segmented.subtle button.is-selected { color: #1b2732; }
 
 .control-deck > .segmented:first-child { background: #fff; border-color: #c2ced8; box-shadow: 0 1px 4px rgba(23, 33, 43, .08); }
@@ -139,7 +139,7 @@ footer .footer-links { display: flex; gap: var(--lds-sp-4, 16px); flex-wrap: wra
 .brand small, .section-kicker, .eyebrow { letter-spacing: .02em; }
 .product-type { letter-spacing: 0; }
 .segmented button { white-space: nowrap; }
-@media (pointer: coarse) { .segmented button { min-height: var(--lds-hit, 44px); } }
+@media (pointer: coarse) { .segmented button { min-height: 36px; } }
 
 /* ---------- ⓘ — 상시 문구 대신 눌러서 보는 정보(롤오버·포커스·탭) ----------
    말풍선은 body 에 붙는 position:fixed(.lds-tip-bubble)이고, 위치는 js/lds-tip.js가
