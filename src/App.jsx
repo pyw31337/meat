@@ -306,8 +306,7 @@ function ProductCard({ product, dataEndDate, isActive = false, onSelect, isSuppl
       </div>
       <div className="product-price-row">
         <div className="product-price"><strong><RollNumber value={number.format(stats.latest.price)} /></strong><span className="product-won">원</span></div>
-        <span className="product-unit">/ 100g</span>
-        <p className={`product-change ${stats.change > 0 ? 'up' : stats.change < 0 ? 'down' : ''}`}>{changeLabel}</p>
+        <p className="product-unit-change" title={stats.change === null ? undefined : '최근 7회 수집 중 첫 기록 대비 변동'}><span className="product-unit">/ 100g</span><span className="product-unit-sep" aria-hidden="true"> · </span><span className={`product-change ${stats.change > 0 ? 'up' : stats.change < 0 ? 'down' : ''}`}>{changeLabel}</span></p>
       </div>
     </div>
     <Sparkline product={product} />
