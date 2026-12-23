@@ -446,3 +446,8 @@ footer .footer-links { display: flex; gap: var(--lds-sp-4, 16px); flex-wrap: wra
 @media (max-width: 359px) {
   .product-summary .product-price strong { font-size: 30px; }
 }
+
+/* 가격 카드: 단위(/ 100g)와 최근 7회 기준 변동을 가격 아래 작은 한 줄로 합쳐 표시 */
+.product-unit-change { display: flex; align-items: baseline; justify-content: flex-end; gap: 0; margin: 0; max-width: 100%; color: #6b7785; font-size: var(--lds-fs-caption, 12px); font-weight: 500; line-height: 1.4; white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
+.product-unit-change .product-unit-sep { color: #9aa4ae; }
+.product-summary .product-unit-change .product-change { min-height: 0; }
