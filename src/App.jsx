@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   BEEF_COLOR,
   PORK_COLOR,
@@ -22,6 +22,8 @@ const RANGE_OPTIONS = [
   { label: '90일', value: 90 },
   { label: '전체', value: 0 },
 ];
+
+const CATEGORY_OPTIONS = [['all', '전체'], ['beef', '한우'], ['pork', '삼겹살']];
 
 const UNIT_OPTIONS = [
   { label: '일별', value: 'day' },
@@ -606,6 +608,50 @@ function NotificationDialog({ products, onClose }) {
   );
 }
 
+/* 모바일(≤767px) 전용 — 1줄 접힘 필터 버튼이 여는 백드롭 바텀시트.
+   항목을 누르면 즉시 적용하고 닫으며, 백드롭 클릭·Esc·닫기 버튼으로도 닫힌다. */
+function MobileFilterSheet({ title, options, value, onSelect, onClose }) {
+  const sheetRef = useRef(null);
+  useEffect(() => {
+    const previous = document.activeElement;
+    const onKey = (event) => { if (event.key === 'Escape') { event.stopPropagation(); onClose(); } };
+    document.addEventListener('keydown', onKey);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const selected = sheetRef.current && sheetRef.current.querySelector('[aria-checked="true"]');
+    if (selected) selected.focus();
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.body.style.overflow = prevOverflow;
+      if (previous && typeof previous.focus === 'function') previous.focus();
+    };
+  }, [onClose]);
+  return (
+    <div className="filter-sheet-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }} onTouchStart={(event) => { if (event.target === event.currentTarget) onClose(); }}>
+      <section className="filter-sheet" role="dialog" aria-modal="true" aria-label={title} ref={sheetRef}>
+        <div className="filter-sheet-handle" aria-hidden="true" />
+        <div className="filter-sheet-head">
+          <h2>{title}</h2>
+          <button type="button" className="filter-sheet-close" onClick={onClose} aria-label={`${title} 닫기`}><CloseIcon /></button>
+        </div>
+        <div className="filter-sheet-options" role="radiogroup" aria-label={title}>
+          {options.map((option) => {
+            const active = option.value === value;
+            return <button key={String(option.value)} type="button" role="radio" aria-checked={active} className={`filter-sheet-option${active ? ' is-selected' : ''}${option.tone ? ` tone-${option.tone}` : ''}`} onClick={() => { onSelect(option.value); onClose(); }}>
+              <span>{option.label}</span>
+              {active && <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>}
+            </button>;
+          })}
+        </div>
+      </section>
+    </div>
+  );
+}
+
+function ChevronIcon() {
+  return <svg className="filter-trigger-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>;
+}
+
 /* ⓘ — 상시 출처·설명·수집일자 문구 대신 누르면 열리는 정보.
    데스크톱 롤오버, 키보드 포커스, 손가락 탭 모두 동작한다. */
 function Tip({ text, label = '자세히 보기', align = '' }) {
@@ -700,7 +746,18 @@ export default function App() {
   const [hoveredPoint, setHoveredPoint] = useState(null);
   const [isNotificationDialogOpen, setIsNotificationDialogOpen] = useState(false);
   const [shareMessage, setShareMessage] = useState('');
+  const [mobileSheet, setMobileSheet] = useState(null);
   const pageContentRef = useRef(null);
+  const closeMobileSheet = useCallback(() => setMobileSheet(null), []);
+  /* 시트가 열린 채 화면이 데스크톱 폭(≥768px)으로 넓어지면 닫아 스크롤 잠금을 푼다 */
+  useEffect(() => {
+    if (!mobileSheet) return undefined;
+    const query = window.matchMedia('(min-width: 768px)');
+    const onChange = () => { if (query.matches) setMobileSheet(null); };
+    onChange();
+    query.addEventListener('change', onChange);
+    return () => query.removeEventListener('change', onChange);
+  }, [mobileSheet]);
 
   /* LDS §32-7 당기면 늘어나기 — 맨 위에서 아래로 당기면 가격 기록을 다시 불러온다.
      html(documentElement)의 scrollTop 을 SDK 가 확인하므로 창 스크롤에서도 안전하다. */
@@ -893,22 +950,38 @@ export default function App() {
 
       <section className="control-deck" aria-label="그래프 필터">
         <div className="segmented" role="group" aria-label="상품군">
-          {[['all', '전체'], ['beef', '한우'], ['pork', '삼겹살']].map(([value, label]) => <button key={value} type="button" className={category === value ? `is-selected ${value}` : ''} onClick={() => setCategory(value)} aria-pressed={category === value}>{label}</button>)}
+          {CATEGORY_OPTIONS.map(([value, label]) => <button key={value} type="button" className={category === value ? `is-selected ${value}` : ''} onClick={() => setCategory(value)} aria-pressed={category === value}>{label}</button>)}
         </div>
         <div className="control-groups">
           <div className="segmented" role="group" aria-label="기간">{RANGE_OPTIONS.map((option) => <button key={option.value} type="button" className={rangeDays === option.value ? 'is-selected' : ''} onClick={() => setRangeDays(option.value)} aria-pressed={rangeDays === option.value}>{option.label}</button>)}</div>
           <div className="segmented subtle" role="group" aria-label="집계 단위">{UNIT_OPTIONS.map((option) => <button key={option.value} type="button" className={unit === option.value ? 'is-selected' : ''} onClick={() => setUnit(option.value)} aria-pressed={unit === option.value}>{option.label}</button>)}</div>
         </div>
+        <div className="mobile-filter-row" role="group" aria-label="그래프 필터 선택">
+          {[
+            { key: 'category', title: '상품군', label: CATEGORY_OPTIONS.find(([value]) => value === category)?.[1] ?? '전체', active: category !== 'all', tone: category },
+            { key: 'range', title: '기간', label: RANGE_OPTIONS.find((option) => option.value === rangeDays)?.label ?? '90일', active: rangeDays !== 90 },
+            { key: 'unit', title: '집계 단위', label: UNIT_OPTIONS.find((option) => option.value === unit)?.label ?? '일별', active: unit !== 'day' },
+          ].map((item) => <button key={item.key} type="button" className={`filter-trigger${item.active ? ' is-active' : ''}${item.tone && item.tone !== 'all' ? ` tone-${item.tone}` : ''}`} aria-haspopup="dialog" aria-expanded={mobileSheet === item.key} onClick={() => setMobileSheet(item.key)}>
+            <span className="filter-trigger-label"><small>{item.title}</small><b>{item.label}</b></span><ChevronIcon />
+          </button>)}
+        </div>
       </section>
 
       <section className="hero-chart card-surface">
         <div className="chart-heading">
-          <div><p className="section-kicker">가격 추이</p><h2>{category === 'all' ? '전체 상품 흐름' : category === 'beef' ? '한우 등심 흐름' : '국내산 삼겹살 흐름'}</h2></div>
+          <div><p className="section-kicker">가격 추이</p><h2 className="chart-title">{category === 'all' ? '전체 상품 흐름' : category === 'beef' ? '한우 등심 흐름' : '국내산 삼겹살 흐름'}<span className="heading-tip chart-title-tip"><Tip text="가격 단위는 원/100g이고, 기록이 없는 날짜는 선으로 연결하지 않습니다. 상품을 누르면 그 상품이 강조됩니다." label="그래프 읽는 법" /></span></h2></div>
           <div className="legend" aria-label="그래프 범례"><span><i className="legend-dot beef" />한우</span><span><i className="legend-dot pork" />삼겹살</span></div>
         </div>
         <PriceChart series={currentSeries} selectedProduct={selectedProduct} onPoint={setHoveredPoint} />
-        <div className="chart-footnote"><Tip text="가격 단위는 원/100g이고, 기록이 없는 날짜는 선으로 연결하지 않습니다. 상품을 누르면 그 상품이 강조됩니다." label="그래프 읽는 법" align="r" /><span><RollNumber value={currentSeries.keys.length} />개 기간</span></div>
+        <div className="chart-footnote"><span className="chart-footnote-tip"><Tip text="가격 단위는 원/100g이고, 기록이 없는 날짜는 선으로 연결하지 않습니다. 상품을 누르면 그 상품이 강조됩니다." label="그래프 읽는 법" align="r" /></span><span><RollNumber value={currentSeries.keys.length} />개 기간</span></div>
         {hoveredPoint && <div className={`chart-tooltip is-${hoveredPoint.placement}`} style={{ left: hoveredPoint.anchorX, top: hoveredPoint.anchorY }}><strong>{shortName(hoveredPoint.product.name)}</strong><span>{formatChartLabel(hoveredPoint.key, unit)} · {number.format(hoveredPoint.value)}원</span></div>}
+      </section>
+
+      <section className="overview-strip" aria-label="가격 기록 요약">
+        <span>비교<span className="strip-long"> 상품군</span> <b>{coreProducts.length}</b>개</span>
+        <span><span className="strip-long">최근 </span>관측 <b>{overview.latestCount}</b>개</span>
+        <span>7일 기록 <b>{overview.recordedDays}</b>/7일</span>
+        <span>7회 변동 <b className="up">↑{overview.rising}</b> <b className="down">↓{overview.falling}</b></span>
       </section>
 
       <section className="product-section">
@@ -928,6 +1001,9 @@ export default function App() {
       <footer><span>렛츠미트</span><div className="footer-links"><a href="https://github.com/pyw31337/meat" target="_blank" rel="noreferrer">데이터와 수집 방식 보기 ↗</a></div></footer>
       </div>
       {isNotificationDialogOpen && <NotificationDialog products={coreProducts} onClose={() => setIsNotificationDialogOpen(false)} />}
+      {mobileSheet === 'category' && <MobileFilterSheet title="상품군" options={CATEGORY_OPTIONS.map(([value, label]) => ({ value, label, tone: value }))} value={category} onSelect={setCategory} onClose={closeMobileSheet} />}
+      {mobileSheet === 'range' && <MobileFilterSheet title="기간" options={RANGE_OPTIONS} value={rangeDays} onSelect={setRangeDays} onClose={closeMobileSheet} />}
+      {mobileSheet === 'unit' && <MobileFilterSheet title="집계 단위" options={UNIT_OPTIONS} value={unit} onSelect={setUnit} onClose={closeMobileSheet} />}
     </main>
   );
 }
