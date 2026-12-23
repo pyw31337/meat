@@ -638,8 +638,11 @@ function MobileFilterSheet({ title, options, value, onSelect, onClose }) {
           {options.map((option) => {
             const active = option.value === value;
             return <button key={String(option.value)} type="button" role="radio" aria-checked={active} className={`filter-sheet-option${active ? ' is-selected' : ''}${option.tone ? ` tone-${option.tone}` : ''}`} onClick={() => { onSelect(option.value); onClose(); }}>
-              <span>{option.label}</span>
-              {active && <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>}
+              <span className="filter-sheet-option-label">{option.label}</span>
+              <span className="filter-sheet-option-right">
+                {option.count != null && option.count !== '' && <span className="filter-sheet-option-count">{option.count}</span>}
+                {active && <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>}
+              </span>
             </button>;
           })}
         </div>
@@ -1001,9 +1004,9 @@ export default function App() {
       <footer><span>렛츠미트</span><div className="footer-links"><a href="https://github.com/pyw31337/meat" target="_blank" rel="noreferrer">데이터와 수집 방식 보기 ↗</a></div></footer>
       </div>
       {isNotificationDialogOpen && <NotificationDialog products={coreProducts} onClose={() => setIsNotificationDialogOpen(false)} />}
-      {mobileSheet === 'category' && <MobileFilterSheet title="상품군" options={CATEGORY_OPTIONS.map(([value, label]) => ({ value, label, tone: value }))} value={category} onSelect={setCategory} onClose={closeMobileSheet} />}
-      {mobileSheet === 'range' && <MobileFilterSheet title="기간" options={RANGE_OPTIONS} value={rangeDays} onSelect={setRangeDays} onClose={closeMobileSheet} />}
-      {mobileSheet === 'unit' && <MobileFilterSheet title="집계 단위" options={UNIT_OPTIONS} value={unit} onSelect={setUnit} onClose={closeMobileSheet} />}
+      {mobileSheet === 'category' && <MobileFilterSheet title="상품군" options={CATEGORY_OPTIONS.map(([value, label]) => ({ value, label, tone: value, count: number.format(value === 'all' ? coreProducts.length : value === 'beef' ? overview.beefCount : overview.porkCount) + '품목' }))} value={category} onSelect={setCategory} onClose={closeMobileSheet} />}
+      {mobileSheet === 'range' && <MobileFilterSheet title="기간" options={RANGE_OPTIONS.map((option) => ({ ...option, count: number.format(chartSeries(visibleProducts, 'day', option.value, dataEndDate).keys.length) + '일' }))} value={rangeDays} onSelect={setRangeDays} onClose={closeMobileSheet} />}
+      {mobileSheet === 'unit' && <MobileFilterSheet title="집계 단위" options={UNIT_OPTIONS.map((option) => { const n = chartSeries(visibleProducts, option.value, rangeDays, dataEndDate).keys.length; const suffix = option.value === 'day' ? '일' : option.value === 'month' ? '개월' : '분기'; return { ...option, count: number.format(n) + suffix }; })} value={unit} onSelect={setUnit} onClose={closeMobileSheet} />}
     </main>
   );
 }
