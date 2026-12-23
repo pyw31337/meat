@@ -427,7 +427,11 @@ footer .footer-links { display: flex; gap: var(--lds-sp-4, 16px); flex-wrap: wra
 .product-summary .product-price-row { flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; text-align: right; max-width: 62%; }
 .product-summary .product-price { justify-content: flex-end; gap: 2px; }
 .product-summary .product-price strong { color: var(--product-color, #d94734); font-size: 28px; font-weight: 800; letter-spacing: -.04em; }
-.product-summary .product-price .product-won { color: var(--product-color, #d94734); font-size: var(--lds-fs-body, 15px); font-weight: 800; }
+.product-summary .product-price .product-won { color: var(--product-color, #d94734); font-size: 17px; font-weight: 800; }
+/* 숫자 굴리기 래퍼(.lds-roll-num)가 .product-price span 규칙(12px·회색)을 받아 숫자가 작게 보이던 문제 수정:
+   숫자 span 과 그 안쪽 조각까지 strong 의 크기·굵기·색을 그대로 따르게 한다 */
+.product-summary .product-price strong .lds-roll-num,
+.product-summary .product-price strong .lds-roll-num * { color: inherit; font-size: inherit; font-weight: inherit; letter-spacing: inherit; line-height: inherit; }
 .product-unit { color: #6b7785; font-size: var(--lds-fs-caption, 12px); font-weight: 500; line-height: 1.3; white-space: nowrap; }
 .product-summary .product-change { text-align: right; }
 @media (min-width: 541px) and (max-width: 1120px) {
