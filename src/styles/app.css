@@ -299,3 +299,88 @@ footer .footer-links { display: flex; gap: var(--lds-sp-4, 16px); flex-wrap: wra
 .movement .lds-roll-num { display: inline-flex; }
 .page-content { min-width: 0; }
 
+
+/* ============================================================================
+   2026-12-23 — 모바일 퍼스트 UI 고도화 (≤767px)
+   · 차트 위 KPI 카드 4장(2×2, 약 200px)을 숨기고, 요약은 차트 아래 1줄 스트립으로 이동
+   · 상품군·기간·집계 단위 세그먼트 2줄을 '선택값 + ⌄' 1줄 접힘 버튼 3개로 바꾸고
+     누르면 백드롭 바텀시트에서 바로 골라 적용
+   · 차트 아래 홀로 남은 ⓘ(그래프 읽는 법)는 차트 제목 오른쪽 인라인으로 이동
+   · 데스크톱(≥768px)은 기존 배치 그대로
+   ========================================================================== */
+.mobile-filter-row, .overview-strip, .chart-title-tip, .filter-sheet-backdrop { display: none; }
+
+@media (max-width: 767px) {
+  .overview-grid { display: none; }
+  .page-intro { padding: 18px 2px 12px; }
+  .page-intro h1 { font-size: 26px; letter-spacing: -.05em; }
+  .page-intro .eyebrow { font-size: 12px; }
+
+  .control-deck { display: block; margin-bottom: 12px; }
+  .control-deck > .segmented,
+  .control-deck > .control-groups { display: none; }
+  .mobile-filter-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; width: 100%; }
+  .filter-trigger {
+    display: flex; align-items: center; justify-content: space-between; gap: 4px;
+    min-width: 0; min-height: 44px; padding: 5px 8px 5px 10px;
+    border: 1px solid #d3dce4; border-radius: 10px; background: #fff;
+    color: #1b2732; cursor: pointer; text-align: left;
+    box-shadow: 0 1px 2px rgba(23, 33, 43, .05);
+  }
+  .filter-trigger-label { display: grid; gap: 1px; min-width: 0; }
+  .filter-trigger-label small { color: #6b7886; font-size: 12px; font-weight: 600; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .filter-trigger-label b { font-size: 13px; font-weight: 800; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -.02em; }
+  .filter-trigger.is-active { border-color: #bf493b; background: #fff6f2; }
+  .filter-trigger.is-active .filter-trigger-label b { color: #bb3d2f; }
+  .filter-trigger.is-active.tone-pork { border-color: #2169af; background: #f1f7fd; }
+  .filter-trigger.is-active.tone-pork .filter-trigger-label b { color: #2169af; }
+  .filter-trigger[aria-expanded="true"] { border-color: #1b73c9; }
+  .filter-trigger-chevron { flex: 0 0 auto; width: 16px; height: 16px; fill: none; stroke: #5d6b79; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform .18s ease; }
+  .filter-trigger[aria-expanded="true"] .filter-trigger-chevron { transform: rotate(180deg); }
+
+  .filter-sheet-backdrop {
+    position: fixed; inset: 0; z-index: 1200; display: flex; align-items: flex-end; justify-content: center;
+    background: rgba(15, 23, 32, .46); animation: sheet-fade .16s ease-out both;
+  }
+  .filter-sheet {
+    width: 100%; max-width: 520px; max-height: min(78dvh, 560px); overflow-y: auto;
+    padding: 8px 16px calc(16px + env(safe-area-inset-bottom, 0px));
+    background: #fff; border-radius: 18px 18px 0 0; box-shadow: 0 -12px 32px rgba(15, 23, 32, .18);
+    animation: sheet-up .2s ease-out both;
+  }
+  .filter-sheet-handle { width: 40px; height: 4px; margin: 2px auto 8px; border-radius: 999px; background: #d5dde4; }
+  .filter-sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 2px 0 8px; }
+  .filter-sheet-head h2 { margin: 0; font-size: 17px; font-weight: 800; letter-spacing: -.03em; }
+  .filter-sheet-close { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: #eef2f5; color: #40505f; cursor: pointer; }
+  .filter-sheet-close svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+  .filter-sheet-options { display: grid; gap: 6px; }
+  .filter-sheet-option {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    width: 100%; min-height: 48px; padding: 10px 14px;
+    border: 1px solid #e1e7ec; border-radius: 12px; background: #fff;
+    color: #1b2732; font-size: 15px; font-weight: 600; text-align: left; cursor: pointer;
+  }
+  .filter-sheet-option.is-selected { border-color: #bf493b; background: #fff6f2; color: #bb3d2f; font-weight: 800; }
+  .filter-sheet-option.is-selected.tone-pork { border-color: #2169af; background: #f1f7fd; color: #2169af; }
+  .filter-sheet-option svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+
+  .chart-title-tip { display: inline; }
+  .chart-footnote { display: none; }
+  .hero-chart { min-height: 0; }
+
+  .overview-strip {
+    display: flex; align-items: center; justify-content: space-between; gap: 4px 6px; flex-wrap: wrap;
+    margin-top: 10px; padding: 8px 12px;
+    border: 1px solid #e0e6ec; border-radius: 10px; background: #fff;
+    color: #5d6b79; font-size: 12px; line-height: 1.4;
+  }
+  .overview-strip span { white-space: nowrap; }
+  .overview-strip .strip-long { display: none; }
+  .overview-strip b { color: #17212b; font-weight: 800; }
+  .overview-strip b.up { color: #ce4b39; }
+  .overview-strip b.down { color: #2169af; }
+  .product-section { margin-top: 28px; }
+}
+
+@keyframes sheet-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes sheet-up { from { transform: translateY(24px); opacity: .6; } to { transform: translateY(0); opacity: 1; } }
