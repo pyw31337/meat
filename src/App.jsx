@@ -296,14 +296,19 @@ function ProductCard({ product, dataEndDate, isActive = false, onSelect, isSuppl
     : `${stats.change > 0 ? '+' : ''}${number.format(stats.change)}원 · ${stats.changePercent > 0 ? '+' : ''}${stats.changePercent}%`;
 
   const cardContents = <>
-    <div className="product-topline">
-      <span className="product-type">{isSupplementary ? `추가 · ${product.category === 'pork' ? '삼겹살' : '한우'}` : product.category === 'pork' ? '삼겹살' : '한우'}</span>
-      {stats.staleDays > 0 && <span className="stale-badge">{stats.staleDays}일 전</span>}
-    </div>
-    <h3 title={product.name}>{shortName(product.name)}</h3>
-    <div className="product-price-row">
-      <div className="product-price"><strong><RollNumber value={number.format(stats.latest.price)} /></strong><span>원 / 100g</span></div>
-      <p className={`product-change ${stats.change > 0 ? 'up' : stats.change < 0 ? 'down' : ''}`}>{changeLabel}</p>
+    <div className="product-summary">
+      <div className="product-identity">
+        <div className="product-topline">
+          <span className="product-type">{isSupplementary ? `추가 · ${product.category === 'pork' ? '삼겹살' : '한우'}` : product.category === 'pork' ? '삼겹살' : '한우'}</span>
+          {stats.staleDays > 0 && <span className="stale-badge">{stats.staleDays}일 전</span>}
+        </div>
+        <h3 title={product.name}>{shortName(product.name)}</h3>
+      </div>
+      <div className="product-price-row">
+        <div className="product-price"><strong><RollNumber value={number.format(stats.latest.price)} /></strong><span className="product-won">원</span></div>
+        <span className="product-unit">/ 100g</span>
+        <p className={`product-change ${stats.change > 0 ? 'up' : stats.change < 0 ? 'down' : ''}`}>{changeLabel}</p>
+      </div>
     </div>
     <Sparkline product={product} />
     <div className="record-meta"><span>{records.length === 1 ? '첫 수집 기록' : `최근 ${records.length}회 수집 기록`}</span><span>마지막 {ksDate(stats.latest.date)}</span></div>
