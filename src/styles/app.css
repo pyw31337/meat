@@ -362,7 +362,11 @@ footer .footer-links { display: flex; gap: var(--lds-sp-4, 16px); flex-wrap: wra
   }
   .filter-sheet-option.is-selected { border-color: #bf493b; background: #fff6f2; color: #bb3d2f; font-weight: 800; }
   .filter-sheet-option.is-selected.tone-pork { border-color: #2169af; background: #f1f7fd; color: #2169af; }
-  .filter-sheet-option svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  .filter-sheet-option-label { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .filter-sheet-option-right { display: inline-flex; align-items: center; gap: 8px; flex: none; margin-left: auto; }
+  .filter-sheet-option-count { font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; color: #64748b; }
+  .filter-sheet-option.is-selected .filter-sheet-option-count { color: currentColor; opacity: .78; }
+  .filter-sheet-option svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 
   .chart-title-tip { display: inline; }
   .chart-footnote { display: none; }
