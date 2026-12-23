@@ -6,7 +6,7 @@ from __future__ import annotations
 import csv
 import json
 from collections import defaultdict
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from statistics import median
 from typing import Any
@@ -19,6 +19,17 @@ ROOT = Path(__file__).resolve().parents[1]
 # A half-price event (~0.5x of the median) is kept.
 PRICE_GUARD_MIN_RATIO = 0.35
 PRICE_GUARD_MAX_RATIO = 3.0
+
+# Buy-signal guards. A price at/near its all-time high is not a "low",
+# however favourable a benchmark comparison looks, and a signal whose
+# basis date is more than a week old must not be shown as current.
+NEAR_HIST_MAX_RATIO = 0.98
+SIGNAL_MAX_AGE_DAYS = 7
+
+SIGNAL_STRONG_BUY = "적극매수(저점·전국소매평균 대비 유리)"
+SIGNAL_BUY = "매수적정"
+SIGNAL_WATCH = "관망"
+SIGNAL_WATCH_NEAR_MAX = "관망(역대 최고가 부근)"
 
 
 def filter_price_outliers(
@@ -36,6 +47,68 @@ def filter_price_outliers(
         if kept:
             cleaned[pid] = kept
     return cleaned
+
+
+def parse_date(value: Any) -> date | None:
+    try:
+        return date.fromisoformat(str(value)[:10])
+    except (TypeError, ValueError):
+        return None
+
+
+def spread_pct(current: float, benchmark: Any) -> float | None:
+    """Signed % of current vs benchmark: negative only when current is cheaper.
+
+    Always recomputed from the current price. The precomputed
+    diff_vs_kamis_pct in kamis_benchmark.json was calculated from the
+    MegaMart price on the benchmark collection date, so reusing it after
+    the price moves can flip the sign (e.g. a price above the benchmark
+    still showing a negative spread).
+    """
+    if not isinstance(benchmark, (int, float)) or benchmark <= 0:
+        return None
+    return round((current - benchmark) / benchmark * 100, 1)
+
+
+def _is_fresh(basis: date | None, reference: date) -> bool:
+    return basis is not None and 0 <= (reference - basis).days <= SIGNAL_MAX_AGE_DAYS
+
+
+def classify_buy_signal(
+    *,
+    latest_price: float,
+    hist_max: float,
+    latest_date: date | None,
+    today: date,
+    spread_vs_30d_pct: float,
+    spread_vs_kamis_pct: float | None,
+    kamis_benchmark_date: date | None,
+) -> str:
+    # Stale basis: never present an old observation as a current signal.
+    if latest_date is None:
+        return "신호없음(기준일 없음)"
+    if not _is_fresh(latest_date, today):
+        return f"신호없음(기준일 오래됨: {latest_date.isoformat()})"
+    # All-time-high guard: no low/strong-buy (or buy) signal near the max.
+    if hist_max > 0 and latest_price >= hist_max * NEAR_HIST_MAX_RATIO:
+        return SIGNAL_WATCH_NEAR_MAX
+    # A stale KAMIS benchmark cannot support a signal; ignore its spread
+    # (the caller still reports the recomputed value with its date).
+    kamis_pct = (
+        spread_vs_kamis_pct
+        if _is_fresh(kamis_benchmark_date, latest_date)
+        else None
+    )
+    spreads = [spread_vs_30d_pct] + ([] if kamis_pct is None else [kamis_pct])
+    # A buy signal needs every usable comparison to agree it is not
+    # expensive; one favourable spread must not override a positive one.
+    if all(s <= 0 for s in spreads) and (
+        spread_vs_30d_pct <= -8 or (kamis_pct is not None and kamis_pct <= -10)
+    ):
+        return SIGNAL_STRONG_BUY
+    if all(s <= 0 for s in spreads):
+        return SIGNAL_BUY
+    return SIGNAL_WATCH
 
 
 def main() -> int:
@@ -69,6 +142,8 @@ def main() -> int:
     kamis = json.loads(kamis_path.read_text(encoding="utf-8")) if kamis_path.exists() else {}
     kamis_matches = {str(m.get("megamart_id") or m.get("megamart_name")): m for m in (kamis.get("megamart_vs_kamis") or [])}
 
+    now = datetime.now(KST)
+    today = now.date()
     product_analytics = []
     buy_now_count = 0
     for pid, series in by_pid.items():
@@ -82,16 +157,24 @@ def main() -> int:
 
         km = kamis_matches.get(pid) or kamis_matches.get(latest["name"]) or {}
         kamis_100 = km.get("kamis_benchmark_price_per_100g")
-        spread_vs_kamis_pct = km.get("diff_vs_kamis_pct")
+        kamis_benchmark_date = parse_date(km.get("kamis_benchmark_date"))
+        latest_date = parse_date(latest["date"])
+        # Recompute from the current price; never trust the stored
+        # diff_vs_kamis_pct, which reflects an older MegaMart price.
+        spread_vs_kamis_pct = spread_pct(latest["price_per_100g"], kamis_100)
         spread_vs_30d_pct = round((latest["price_per_100g"] - avg_30) / avg_30 * 100, 1) if avg_30 else 0.0
 
-        if (isinstance(spread_vs_kamis_pct, (int, float)) and spread_vs_kamis_pct <= -10) or spread_vs_30d_pct <= -8:
-            signal = "적극매수(저점·전국소매평균 대비 유리)"
+        signal = classify_buy_signal(
+            latest_price=latest["price_per_100g"],
+            hist_max=hist_max,
+            latest_date=latest_date,
+            today=today,
+            spread_vs_30d_pct=spread_vs_30d_pct,
+            spread_vs_kamis_pct=spread_vs_kamis_pct,
+            kamis_benchmark_date=kamis_benchmark_date,
+        )
+        if signal == SIGNAL_STRONG_BUY:
             buy_now_count += 1
-        elif (isinstance(spread_vs_kamis_pct, (int, float)) and spread_vs_kamis_pct <= 0) or spread_vs_30d_pct <= 0:
-            signal = "매수적정"
-        else:
-            signal = "관망"
 
         product_analytics.append({
             "product_id": pid,
@@ -107,14 +190,26 @@ def main() -> int:
             "spread_vs_30d_pct": spread_vs_30d_pct,
             "kamis_match": km.get("kamis_benchmark_name"),
             "kamis_national_100g_krw": kamis_100,
+            "kamis_benchmark_date": km.get("kamis_benchmark_date"),
+            "kamis_benchmark_stale": bool(km) and not (
+                latest_date is not None
+                and _is_fresh(kamis_benchmark_date, latest_date)
+            ),
             "spread_vs_kamis_pct": spread_vs_kamis_pct,
+            "signal_as_of": latest["date"],
+            "signal_stale": not _is_fresh(latest_date, today),
             "buy_signal": signal,
         })
 
-    product_analytics.sort(key=lambda x: (x["spread_vs_kamis_pct"] if x["spread_vs_kamis_pct"] is not None else 999, x["spread_vs_30d_pct"]))
+    signal_rank = {SIGNAL_STRONG_BUY: 0, SIGNAL_BUY: 1}
+    product_analytics.sort(key=lambda x: (
+        signal_rank.get(x["buy_signal"], 2),
+        x["spread_vs_kamis_pct"] if x["spread_vs_kamis_pct"] is not None else 999,
+        x["spread_vs_30d_pct"],
+    ))
     payload = {
         "schema": "letsmeat.integrated_analytics.v1",
-        "generated_at": datetime.now(KST).isoformat(),
+        "generated_at": now.isoformat(),
         "summary": {
             "total_history_rows": len(rows),
             "unique_products_analyzed": len(product_analytics),
@@ -122,7 +217,10 @@ def main() -> int:
             "kamis_matched_products": len(kamis_matches),
             "buy_now_recommended_count": buy_now_count,
         },
-        "top_buy_opportunities": product_analytics[:15],
+        "top_buy_opportunities": [
+            p for p in product_analytics
+            if p["buy_signal"] in (SIGNAL_STRONG_BUY, SIGNAL_BUY)
+        ][:15],
         "products": product_analytics,
     }
     out = ROOT / "data" / "integrated_meat_analytics.json"
