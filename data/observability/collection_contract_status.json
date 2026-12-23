@@ -3,7 +3,7 @@
   "contract": "meat-collection-contract",
   "mode": "shadow",
   "blocking": false,
-  "checked_at": "2026-12-23T02:49:32.537104+09:00",
+  "checked_at": "2026-12-23T11:02:11.030665+09:00",
   "date": "2026-12-23",
   "timezone": "Asia/Seoul",
   "source": "history/prices.csv",
@@ -31,13 +31,13 @@
     {
       "product_id": "01794939",
       "product_name": "한우 등심 1등급 구이용 (국내산) 100g",
-      "price": 13800,
+      "price": 10800,
       "median_prior_price": 8980.0,
-      "price_guard_ratio": 1.5367,
+      "price_guard_ratio": 1.2027,
       "price_guard_ok": true,
       "previous_date": "2026-12-22",
       "previous_price": 6900,
-      "change_percent": 100.0,
+      "change_percent": 56.52,
       "drop_level": "pass"
     },
     {
@@ -79,13 +79,13 @@
     {
       "product_id": "09002692",
       "product_name": "한우 등심 스테이크용 1등급 (국내산) 100g",
-      "price": 13800,
+      "price": 10800,
       "median_prior_price": 8980.0,
-      "price_guard_ratio": 1.5367,
+      "price_guard_ratio": 1.2027,
       "price_guard_ok": true,
       "previous_date": "2026-12-22",
       "previous_price": 6900,
-      "change_percent": 100.0,
+      "change_percent": 56.52,
       "drop_level": "pass"
     },
     {
