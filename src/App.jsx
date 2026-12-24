@@ -111,7 +111,7 @@ function LoadingSkeleton() {
       <header className="masthead">
         <span className="brand" aria-hidden="true">
           <span className="brand-mark"><MeatIcon /></span>
-          <span><small>한우·삼겹살 가격 기록</small><strong>렛츠미트</strong></span>
+          <span><small>한우·삼겹살 가격 기록</small><strong>Let's Meat</strong></span>
         </span>
       </header>
       <section className="page-intro" aria-hidden="true">
@@ -920,9 +920,9 @@ export default function App() {
     <main className="page-shell">
       <div className="page-content" ref={pageContentRef}>
       <header className="masthead">
-        <a className="brand" href="./" aria-label="렛츠미트 첫 화면">
+        <a className="brand" href="./" aria-label="Let's Meat 첫 화면">
           <span className="brand-mark"><MeatIcon /></span>
-          <span><small>한우·삼겹살 가격 기록</small><strong>렛츠미트</strong></span>
+          <span><small>한우·삼겹살 가격 기록</small><strong>Let's Meat</strong></span>
         </a>
         <div className="header-utilities">
           <div className="data-status"><span className="live-dot" /><Tip text={`메가마트 공개 판매가를 매일 수집합니다 · 마지막 수집 ${ksDate(dataEndDate)} · 상품별 1일 1개 가격을 100g 단위로 환산`} label="자료 기준과 수집일" align="r" /></div>
