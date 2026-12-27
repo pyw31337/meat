@@ -4,10 +4,12 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "node scripts/generate-meat-data.mjs && vite",
+    "prebuild": "node scripts/generate-meat-data.mjs",
     "build": "vite build",
     "test": "node --test",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "generate:data": "node scripts/generate-meat-data.mjs"
   },
   "dependencies": {
     "react": "^18.3.1",
