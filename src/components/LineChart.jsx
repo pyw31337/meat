@@ -12,11 +12,23 @@ function niceStep(raw) {
 export default function LineChart({ series, days, endDate, firstDate }) {
   const wrapRef = useRef(null);
   const [tip, setTip] = useState(null);
+  const [boxW, setBoxW] = useState(0);
   const seriesKey = series.map((s) => `${s.id}:${s.color}`).join('|');
 
   useEffect(() => {
     setTip(null);
   }, [seriesKey, days, endDate]);
+
+  // 뷰포트 폭과 무관하게 SVG 1단위 = CSS 1px로 그려 눈금 글자(12px)가 작아지지 않게 한다 (LDS §31-4)
+  useEffect(() => {
+    const node = wrapRef.current;
+    if (!node || typeof ResizeObserver === 'undefined') return undefined;
+    const update = () => setBoxW(Math.round(node.getBoundingClientRect().width));
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
 
   const chart = useMemo(() => {
     const start = days ? shiftDate(endDate, -(days - 1)) : firstDate;
@@ -26,9 +38,10 @@ export default function LineChart({ series, days, endDate, firstDate }) {
     })).filter((s) => s.obs.length);
     if (!list.length) return null;
 
-    const W = 1120;
-    const H = 340;
-    const M = { l: 58, r: 22, t: 18, b: 34 };
+    const W = Math.max(280, boxW || 1120);
+    const compact = W < 560;
+    const H = compact ? 232 : W < 780 ? 300 : 340;
+    const M = compact ? { l: 60, r: 12, t: 16, b: 38 } : { l: 58, r: 22, t: 18, b: 34 };
     const innerW = W - M.l - M.r;
     const innerH = H - M.t - M.b;
     const all = list.flatMap((s) => s.obs.map(([, value]) => value));
@@ -59,9 +72,13 @@ export default function LineChart({ series, days, endDate, firstDate }) {
     for (let i = 0; i <= ticks; i += 1) {
       const date = shiftDate(start, Math.round((totalDays * i) / ticks));
       xticks.push(
-        <text key={`xt-${
-          date
-        }`} x={x(date)} y={H - 8} textAnchor="middle" className="lc-axis">{dateShort(date)}</text>,
+        <text
+          key={`xt-${date}`}
+          x={x(date)}
+          y={H - 8}
+          textAnchor={i === 0 ? 'start' : i === ticks ? 'end' : 'middle'}
+          className="lc-axis"
+        >{dateShort(date)}</text>,
       );
     }
 
@@ -157,7 +174,7 @@ export default function LineChart({ series, days, endDate, firstDate }) {
         </>
       ),
     };
-  }, [series, days, endDate, firstDate]);
+  }, [series, days, endDate, firstDate, boxW]);
 
   if (!chart) {
     return <div className="lc-wrap"><p className="sig-note">선택한 기간에 표시할 기록이 없습니다.</p></div>;
