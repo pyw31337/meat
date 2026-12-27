@@ -239,7 +239,7 @@ function HomePage({
       <section id="today" aria-label="오늘의 고기 단가">
         <div className="wrap masthead" data-block="masthead">
           <div className="mh-left">
-            <p className="eyebrow">Letsmeat Research Board · {dateDotFull(META.lastDate)} 기준</p>
+            <p className="eyebrow"><span>Letsmeat Research Board</span><span>· {dateDotFull(META.lastDate)} 기준</span></p>
             <h1>오늘의 고기 단가 —<br />마트 최저가 리서치</h1>
             <p className="mh-sub">
               메가마트 실측 {activeCount}개 상품 × aT KAMIS 전국 소매 {META.kamisLivestockCount}개 부위.
