@@ -87,15 +87,6 @@ export function FlowTabIcon() {
   );
 }
 
-export function GuideTabIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M5 5h11a3 3 0 0 1 3 3v11H8a3 3 0 0 1-3-3V5Z" />
-      <path d="M5 16a3 3 0 0 1 3-3h11" />
-    </svg>
-  );
-}
-
 export function MyPageTabIcon() {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

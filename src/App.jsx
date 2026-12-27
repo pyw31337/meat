@@ -27,7 +27,6 @@ import {
   CloseIcon,
   DealsTabIcon,
   FlowTabIcon,
-  GuideTabIcon,
   HeartIcon,
   MeatMarkIcon,
   MenuIcon,
@@ -54,18 +53,16 @@ const cheapestByCategory = (category) => [...active]
 
 const NAV = [
   { id: 'today', label: '오늘 시세' },
-  { id: 'parts', label: '부위별 비교' },
   { id: 'deals', label: '마트 특가' },
   { id: 'flow', label: '가격 흐름' },
-  { id: 'guide', label: '구매 가이드' },
+  { id: 'parts', label: '부위별 비교' },
 ];
 
 const TABS = [
   { id: 'today', label: '오늘 시세', Icon: TodayTabIcon },
-  { id: 'parts', label: '부위 비교', Icon: PartsTabIcon },
   { id: 'deals', label: '마트 특가', Icon: DealsTabIcon },
   { id: 'flow', label: '가격 흐름', Icon: FlowTabIcon },
-  { id: 'guide', label: '구매 가이드', Icon: GuideTabIcon },
+  { id: 'parts', label: '부위 비교', Icon: PartsTabIcon },
   { id: 'mypage', label: '알림·찜', Icon: MyPageTabIcon },
 ];
 
@@ -136,29 +133,13 @@ const CAL_MAX = Math.max(...CAL_DATA.map((day) => day.count), 1);
 const CAL_FULL = CAL_DATA.filter((day) => day.count === CAL_MAX);
 const CAL_LOW = CAL_DATA.filter((day) => day.count < CAL_MAX);
 
-const USED_PHOTO_FILES = new Set([
-  ...D.products.map((product) => product.photo),
-  'hanwoo-cattle.jpg',
-  'butcher-counter.jpg',
-  'hero-samgyeopsal.jpg',
-]);
+const USED_PHOTO_FILES = new Set(D.products.map((product) => product.photo));
 const USED_CREDITS = Object.values(photosCredits).filter((credit) => (
   USED_PHOTO_FILES.has(String(credit.file || '').split('/').pop())
 ));
 
-const GUIDE_IMAGES = {
-  grade: './photos/hanwoo-cattle.jpg',
-  unit: './photos/butcher-counter.jpg',
-  target: './photos/hero-samgyeopsal.jpg',
-};
-
-function kamisRowByName(name) {
-  return D.kamisLivestock.find((row) => row.product_name === name);
-}
-
 function HomePage({
   dataAgeDays,
-  todayIso,
   favs,
   toggleFav,
   alertToggles,
@@ -213,25 +194,12 @@ function HomePage({
     { key: 'high', label: '조금 비싸요' },
   ];
 
-  const k1pp = kamisRowByName('소/등심(1++등급)')?.price_latest;
-  const k1p = kamisRowByName('소/등심(1+등급)')?.price_latest;
-  const k1 = kamisRowByName('소/등심(1등급)')?.price_latest;
-  const grade1 = byId['beef-grade-1'];
-  const unitProducts = [
-    { label: '삼겹살 (100g)', product: byId['pork-belly-100g'] },
-    { label: '삼겹살 1kg팩 → 100g', product: byId['pork-belly-1kg'] },
-    { label: '꽃 삼겹살 600g → 100g', product: byId['pork-flower-600g'] },
-    { label: '제주 삼겹살 (100g)', product: byId['pork-jeju-100g'] },
-  ];
   const dealProducts = D.deals.map((id) => byId[id]);
   const porkMin = cheapestByCategory('pork');
   const beefMin = cheapestByCategory('beef');
   const ctaStatusText = dealProducts.length
     ? `지금은 ${dealProducts.map((product) => `${product.name}(${num(product.latest)}원)`).join(', ')}이 목표가에 도달했습니다.`
     : `오늘(${dateShort(META.lastDate)}) 기준 목표가 도달 상품은 없습니다. 삼겹살 최저 ${num(porkMin?.latest)}원, 한우 최저 ${num(beefMin?.latest)}원입니다.`;
-
-  const analyticsSummary = META.analyticsSummary || {};
-  const kamisDiffDays = diffDays(META.lastDate, META.kamisLivestockDate);
 
   return (
     <main id="main">
@@ -253,14 +221,195 @@ function HomePage({
             <div><small>마지막 수집</small><b>{dateShort(META.lastDate)} <i>{ageText(dataAgeDays)}</i></b></div>
           </div>
         </div>
+      </section>
 
-        {/* 02. 첫 화면 2분할 보드 */}
+      {/* 02. 마트 특가 — 마트·상품별 100g 최저가 사진 카드 */}
+      <section className="section" id="deals" data-block="lowest" aria-labelledby="lowestTitle">
+        <div className="wrap">
+          <div className="sec-head">
+            <div>
+              <p className="eyebrow">01 · 마트 특가</p>
+              <h2 id="lowestTitle">마트·상품별 100g 최저가 순위</h2>
+              <p className="sub">
+                오늘 관측된 {activeCount}개 상품을 사진과 함께 100g 단가 순으로 정렬했습니다.
+                순번·신호·가격은 모두 {dateDotFull(META.lastDate)} 실측 기준입니다.
+              </p>
+            </div>
+            <div className="sec-tools">
+              <div className="seg" id="cardCatSeg" role="group" aria-label="상품군">
+                <button type="button" data-cat="all" className={cardCat === 'all' ? 'is-on' : ''} onClick={() => setCardCat('all')}>전체</button>
+                <button type="button" data-cat="beef" className={cardCat === 'beef' ? 'is-on' : ''} onClick={() => setCardCat('beef')}>한우</button>
+                <button type="button" data-cat="pork" className={cardCat === 'pork' ? 'is-on' : ''} onClick={() => setCardCat('pork')}>삼겹살</button>
+              </div>
+              <div className="seg" id="cardSortSeg" role="group" aria-label="정렬">
+                <button type="button" data-sort="value" className={cardSort === 'value' ? 'is-on' : ''} onClick={() => setCardSort('value')}>100g 최저가순</button>
+                <button type="button" data-sort="kamis" className={cardSort === 'kamis' ? 'is-on' : ''} onClick={() => setCardSort('kamis')}>KAMIS 대비</button>
+                <button type="button" data-sort="change" className={cardSort === 'change' ? 'is-on' : ''} onClick={() => setCardSort('change')}>30일 변동</button>
+              </div>
+            </div>
+          </div>
+          <div className="lowest-grid" id="lowestGrid">
+            {cardList.map((product) => {
+              const ratio = Math.min(100, (product.latest / product.kamisPrice) * 100);
+              const above = product.latest > product.kamisPrice;
+              const isFav = favs.includes(product.productId);
+              return (
+                <article className="lcard" data-id={product.productId} key={product.productId}>
+                  <div className="lc-photo">
+                    <img src={`./photos/${product.photo}`} alt={product.name} loading="lazy" />
+                    <span className="lc-rank">{String(priceRank[product.productId]).padStart(2, '0')}</span>
+                    <span className={`lc-sig ${product.signalKey}`}>{product.signal}</span>
+                    <button
+                      className="fav"
+                      type="button"
+                      aria-pressed={isFav}
+                      data-name={product.name}
+                      aria-label={`${isFav ? '찜 해제: ' : '찜하기: '}${product.name}`}
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        toggleFav(product.productId);
+                      }}
+                    >
+                      <HeartIcon />
+                    </button>
+                  </div>
+                  <div className="lc-body">
+                    <div className="lc-cat">{catLabel(product)} · {product.sub} · {dateKo(product.lastDate)}</div>
+                    <h3>{product.name}</h3>
+                    <div className="lc-price">
+                      <strong>{num(product.latest)}</strong>
+                      <span>원 / 100g</span>
+                      <em className={`delta ${pctClass(product.vsKamisPct)}`}>{pct(product.vsKamisPct)} vs KAMIS</em>
+                    </div>
+                    <div className="lc-meta">
+                      <span>30일 평균 {won(product.avg30)} ({pct(product.vs30Pct)})</span>
+                      <span>KAMIS {product.kamisName} {won(product.kamisPrice)}</span>
+                    </div>
+                    <div className={`lc-rel${above ? ' above' : ''}`}>
+                      <i style={{ width: `${ratio.toFixed(1)}%` }} />
+                    </div>
+                    <div className="lc-rel-note">
+                      <span>메가마트 {num(product.latest)}원</span>
+                      <span>KAMIS {num(product.kamisPrice)}원</span>
+                    </div>
+                    <button type="button" className="lc-more" onClick={() => openDetail(product.productId)}>
+                      자세히 보기 →
+                    </button>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+          <div className="market-strip">
+            <b>수집 마트</b>
+            <span className="market-chip on">메가마트 <small>수집 중 · {activeCount}개 상품</small></span>
+            <span className="market-chip">이마트 <small>확장 예정</small></span>
+            <span className="market-chip">홈플러스 <small>확장 예정</small></span>
+            <span className="market-chip">컬리 <small>확장 예정</small></span>
+            <span className="market-chip">코스트코 <small>확장 예정</small></span>
+            <span className="mnote">현재 실측 데이터는 메가마트 1곳뿐입니다. 다른 마트 가격은 넣지 않았습니다.</span>
+          </div>
+        </div>
+      </section>
+
+      {/* 03. 가격 흐름 + 수집 달력 */}
+      <section className="section" id="flow" data-block="history" aria-labelledby="flowTitle">
+        <div className="wrap">
+          <div className="sec-head">
+            <div>
+              <p className="eyebrow">02 · 가격 흐름</p>
+              <h2 id="flowTitle">{META.distinctDates}일 기록과 수집 달력</h2>
+              <p className="sub">
+                {dateDot(META.firstDate)} ~ {dateDot(META.lastDate)} · {num(META.rawCsvRows)}행 · {META.distinctDates}개 관측일.
+                시리즈를 눌러 켜고 끌 수 있습니다.
+              </p>
+            </div>
+            <div className="sec-tools">
+              <div className="seg" id="rangeSeg" role="group" aria-label="기간">
+                {[{ label: '30일', days: 30 }, { label: '90일', days: 90 }, { label: '전체', days: 0 }].map((option) => (
+                  <button
+                    type="button"
+                    key={option.days}
+                    data-days={option.days}
+                    className={rangeDays === option.days ? 'is-on' : ''}
+                    onClick={() => {
+                      setRangeDays(option.days);
+                      showToast(option.days ? `최근 ${option.days}일 흐름으로 바꿨습니다` : '전체 기간 흐름으로 바꿨습니다');
+                    }}
+                  >
+                    {option.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+          <div className="hist-panel">
+            <div className="chart-tools" id="seriesChips">
+              {SERIES_DEFS.map((series) => {
+                const product = byId[series.id];
+                const isOn = onSeries.includes(series.id);
+                return (
+                  <button
+                    type="button"
+                    key={series.id}
+                    className={`chip-toggle${isOn ? ' is-on' : ''}`}
+                    data-id={series.id}
+                    aria-pressed={isOn}
+                    onClick={() => toggleSeries(series.id)}
+                  >
+                    <i style={{ background: series.color }} />
+                    {product.name} <b style={{ fontVariantNumeric: 'tabular-nums' }}>{won(product.latest)}</b>
+                  </button>
+                );
+              })}
+            </div>
+            <div id="trendChart">
+              <LineChart series={chartSeries} days={rangeDays} endDate={META.lastDate} firstDate={META.firstDate} />
+            </div>
+            <div className="chart-foot" style={{ display: 'flex', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap', fontSize: 12, color: 'var(--muted)', fontWeight: 600, marginTop: 8 }}>
+              <span>단위: 원/100g · 기록이 없는 날은 선을 잇지 않습니다</span>
+              <span id="trendMeta">마지막 수집 {dateFull(META.lastDate)} · {dataAgeDays === 0 ? '오늘 수집' : `오늘 기준 ${dataAgeDays}일 경과`}</span>
+            </div>
+            <hr className="hr" style={{ margin: '16px 0 4px' }} />
+            <p className="panel-kicker" style={{ marginTop: 10 }}>
+              수집 달력 · 최근 30일 ({dateShort(CAL_DATA[0].date)} ~ {dateShort(CAL_DATA[CAL_DATA.length - 1].date)})
+            </p>
+            <div className="cal-strip" id="calStrip">
+              {CAL_DATA.map((day) => (
+                <div
+                  className={`cal-day${day.count < CAL_MAX ? ' low' : ''}`}
+                  title={`${dateKo(day.date)} · ${day.count}개 계열`}
+                  key={day.date}
+                >
+                  <i />
+                  <em>{Number(day.date.slice(8, 10))}</em>
+                </div>
+              ))}
+            </div>
+            <div className="cal-legend">
+              <span><i />{CAL_MAX}개 계열 관측 · {CAL_FULL.length}일</span>
+              {CAL_LOW.length > 0 && (
+                <span>
+                  <i className="low" />
+                  {Math.min(...CAL_LOW.map((day) => day.count))}개 계열 관측 · {CAL_LOW.length}일
+                  {' '}({dateShort(CAL_LOW[0].date)}{CAL_LOW.length > 1 ? ` ~ ${dateShort(CAL_LOW[CAL_LOW.length - 1].date)}` : ''})
+                </span>
+              )}
+              <span>칸 숫자는 그날 관측된 상품 계열 수(100g 단가 기준)</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 04. 부위별 비교 — 실측 vs KAMIS 100g 단가 보드 + KAMIS 전국 소매 */}
+      <section className="section" id="parts" data-block="compare" aria-labelledby="kamisTitle">
+        {/* 실측 시세 vs KAMIS 100g 단가 비교 보드 */}
         <div className="wrap" data-block="board">
           <div className="board">
             <div className="panel">
               <div className="panel-head">
                 <div>
-                  <p className="panel-kicker">01 · 실측 시세 vs KAMIS</p>
+                  <p className="panel-kicker">03 · 부위별 비교 · 실측 시세 vs KAMIS</p>
                   <h2>부위·등급별 100g 단가 <span>— 메가마트 vs 전국 소매</span></h2>
                   <p>짙은 막대 = 메가마트 실측({dateDotFull(META.lastDate)}) · 회색 막대 = KAMIS 전국 소매({dateDotFull(META.kamisLivestockDate)})</p>
                 </div>
@@ -382,14 +531,11 @@ function HomePage({
             </div>
           </div>
         </div>
-      </section>
 
-      {/* 03. KAMIS 부위별 전국 소매 시세 */}
-      <section className="section" id="parts" data-block="kamis" aria-labelledby="kamisTitle">
-        <div className="wrap">
+        <div className="wrap sub-block" data-block="kamis">
           <div className="sec-head">
             <div>
-              <p className="eyebrow">02 · 부위별 비교</p>
+              <p className="eyebrow">04 · KAMIS 전국 소매</p>
               <h2 id="kamisTitle">KAMIS 전국 소매 시세 {META.kamisLivestockCount}종</h2>
               <p className="sub">
                 aT KAMIS 축산물 소매가 · 기준일 {dateDotFull(META.kamisLivestockDate)} · 전일 대비 포함.
@@ -433,269 +579,7 @@ function HomePage({
         </div>
       </section>
 
-      {/* 04. 마트·상품별 100g 최저가 사진 카드 */}
-      <section className="section" id="deals" data-block="lowest" aria-labelledby="lowestTitle">
-        <div className="wrap">
-          <div className="sec-head">
-            <div>
-              <p className="eyebrow">03 · 마트 특가</p>
-              <h2 id="lowestTitle">마트·상품별 100g 최저가 순위</h2>
-              <p className="sub">
-                오늘 관측된 {activeCount}개 상품을 사진과 함께 100g 단가 순으로 정렬했습니다.
-                순번·신호·가격은 모두 {dateDotFull(META.lastDate)} 실측 기준입니다.
-              </p>
-            </div>
-            <div className="sec-tools">
-              <div className="seg" id="cardCatSeg" role="group" aria-label="상품군">
-                <button type="button" data-cat="all" className={cardCat === 'all' ? 'is-on' : ''} onClick={() => setCardCat('all')}>전체</button>
-                <button type="button" data-cat="beef" className={cardCat === 'beef' ? 'is-on' : ''} onClick={() => setCardCat('beef')}>한우</button>
-                <button type="button" data-cat="pork" className={cardCat === 'pork' ? 'is-on' : ''} onClick={() => setCardCat('pork')}>삼겹살</button>
-              </div>
-              <div className="seg" id="cardSortSeg" role="group" aria-label="정렬">
-                <button type="button" data-sort="value" className={cardSort === 'value' ? 'is-on' : ''} onClick={() => setCardSort('value')}>100g 최저가순</button>
-                <button type="button" data-sort="kamis" className={cardSort === 'kamis' ? 'is-on' : ''} onClick={() => setCardSort('kamis')}>KAMIS 대비</button>
-                <button type="button" data-sort="change" className={cardSort === 'change' ? 'is-on' : ''} onClick={() => setCardSort('change')}>30일 변동</button>
-              </div>
-            </div>
-          </div>
-          <div className="lowest-grid" id="lowestGrid">
-            {cardList.map((product) => {
-              const ratio = Math.min(100, (product.latest / product.kamisPrice) * 100);
-              const above = product.latest > product.kamisPrice;
-              const isFav = favs.includes(product.productId);
-              return (
-                <article className="lcard" data-id={product.productId} key={product.productId}>
-                  <div className="lc-photo">
-                    <img src={`./photos/${product.photo}`} alt={product.name} loading="lazy" />
-                    <span className="lc-rank">{String(priceRank[product.productId]).padStart(2, '0')}</span>
-                    <span className={`lc-sig ${product.signalKey}`}>{product.signal}</span>
-                    <button
-                      className="fav"
-                      type="button"
-                      aria-pressed={isFav}
-                      data-name={product.name}
-                      aria-label={`${isFav ? '찜 해제: ' : '찜하기: '}${product.name}`}
-                      onClick={(event) => {
-                        event.stopPropagation();
-                        toggleFav(product.productId);
-                      }}
-                    >
-                      <HeartIcon />
-                    </button>
-                  </div>
-                  <div className="lc-body">
-                    <div className="lc-cat">{catLabel(product)} · {product.sub} · {dateKo(product.lastDate)}</div>
-                    <h3>{product.name}</h3>
-                    <div className="lc-price">
-                      <strong>{num(product.latest)}</strong>
-                      <span>원 / 100g</span>
-                      <em className={`delta ${pctClass(product.vsKamisPct)}`}>{pct(product.vsKamisPct)} vs KAMIS</em>
-                    </div>
-                    <div className="lc-meta">
-                      <span>30일 평균 {won(product.avg30)} ({pct(product.vs30Pct)})</span>
-                      <span>KAMIS {product.kamisName} {won(product.kamisPrice)}</span>
-                    </div>
-                    <div className={`lc-rel${above ? ' above' : ''}`}>
-                      <i style={{ width: `${ratio.toFixed(1)}%` }} />
-                    </div>
-                    <div className="lc-rel-note">
-                      <span>메가마트 {num(product.latest)}원</span>
-                      <span>KAMIS {num(product.kamisPrice)}원</span>
-                    </div>
-                    <button type="button" className="lc-more" onClick={() => openDetail(product.productId)}>
-                      자세히 보기 →
-                    </button>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-          <div className="market-strip">
-            <b>수집 마트</b>
-            <span className="market-chip on">메가마트 <small>수집 중 · {activeCount}개 상품</small></span>
-            <span className="market-chip">이마트 <small>확장 예정</small></span>
-            <span className="market-chip">홈플러스 <small>확장 예정</small></span>
-            <span className="market-chip">컬리 <small>확장 예정</small></span>
-            <span className="market-chip">코스트코 <small>확장 예정</small></span>
-            <span className="mnote">현재 실측 데이터는 메가마트 1곳뿐입니다. 다른 마트 가격은 넣지 않았습니다.</span>
-          </div>
-        </div>
-      </section>
-
-      {/* 05. 가격 흐름 + 수집 달력 */}
-      <section className="section" id="flow" data-block="history" aria-labelledby="flowTitle">
-        <div className="wrap">
-          <div className="sec-head">
-            <div>
-              <p className="eyebrow">04 · 가격 흐름</p>
-              <h2 id="flowTitle">{META.distinctDates}일 기록과 수집 달력</h2>
-              <p className="sub">
-                {dateDot(META.firstDate)} ~ {dateDot(META.lastDate)} · {num(META.rawCsvRows)}행 · {META.distinctDates}개 관측일.
-                시리즈를 눌러 켜고 끌 수 있습니다.
-              </p>
-            </div>
-            <div className="sec-tools">
-              <div className="seg" id="rangeSeg" role="group" aria-label="기간">
-                {[{ label: '30일', days: 30 }, { label: '90일', days: 90 }, { label: '전체', days: 0 }].map((option) => (
-                  <button
-                    type="button"
-                    key={option.days}
-                    data-days={option.days}
-                    className={rangeDays === option.days ? 'is-on' : ''}
-                    onClick={() => {
-                      setRangeDays(option.days);
-                      showToast(option.days ? `최근 ${option.days}일 흐름으로 바꿨습니다` : '전체 기간 흐름으로 바꿨습니다');
-                    }}
-                  >
-                    {option.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-          <div className="hist-panel">
-            <div className="chart-tools" id="seriesChips">
-              {SERIES_DEFS.map((series) => {
-                const product = byId[series.id];
-                const isOn = onSeries.includes(series.id);
-                return (
-                  <button
-                    type="button"
-                    key={series.id}
-                    className={`chip-toggle${isOn ? ' is-on' : ''}`}
-                    data-id={series.id}
-                    aria-pressed={isOn}
-                    onClick={() => toggleSeries(series.id)}
-                  >
-                    <i style={{ background: series.color }} />
-                    {product.name} <b style={{ fontVariantNumeric: 'tabular-nums' }}>{won(product.latest)}</b>
-                  </button>
-                );
-              })}
-            </div>
-            <div id="trendChart">
-              <LineChart series={chartSeries} days={rangeDays} endDate={META.lastDate} firstDate={META.firstDate} />
-            </div>
-            <div className="chart-foot" style={{ display: 'flex', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap', fontSize: 12, color: 'var(--muted)', fontWeight: 600, marginTop: 8 }}>
-              <span>단위: 원/100g · 기록이 없는 날은 선을 잇지 않습니다</span>
-              <span id="trendMeta">마지막 수집 {dateFull(META.lastDate)} · {dataAgeDays === 0 ? '오늘 수집' : `오늘 기준 ${dataAgeDays}일 경과`}</span>
-            </div>
-            <hr className="hr" style={{ margin: '16px 0 4px' }} />
-            <p className="panel-kicker" style={{ marginTop: 10 }}>
-              수집 달력 · 최근 30일 ({dateShort(CAL_DATA[0].date)} ~ {dateShort(CAL_DATA[CAL_DATA.length - 1].date)})
-            </p>
-            <div className="cal-strip" id="calStrip">
-              {CAL_DATA.map((day) => (
-                <div
-                  className={`cal-day${day.count < CAL_MAX ? ' low' : ''}`}
-                  title={`${dateKo(day.date)} · ${day.count}개 계열`}
-                  key={day.date}
-                >
-                  <i />
-                  <em>{Number(day.date.slice(8, 10))}</em>
-                </div>
-              ))}
-            </div>
-            <div className="cal-legend">
-              <span><i />{CAL_MAX}개 계열 관측 · {CAL_FULL.length}일</span>
-              {CAL_LOW.length > 0 && (
-                <span>
-                  <i className="low" />
-                  {Math.min(...CAL_LOW.map((day) => day.count))}개 계열 관측 · {CAL_LOW.length}일
-                  {' '}({dateShort(CAL_LOW[0].date)}{CAL_LOW.length > 1 ? ` ~ ${dateShort(CAL_LOW[CAL_LOW.length - 1].date)}` : ''})
-                </span>
-              )}
-              <span>칸 숫자는 그날 관측된 상품 계열 수(100g 단가 기준)</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 06. 데이터 방법론 */}
-      <section className="section" id="guide" data-block="method" aria-labelledby="guideTitle">
-        <div className="wrap">
-          <div className="sec-head">
-            <div>
-              <p className="eyebrow">05 · 구매 가이드 · 데이터 방법론</p>
-              <h2 id="guideTitle">숫자를 믿을 수 있는 근거</h2>
-              <p className="sub">렛츠미트가 어떤 데이터를 어떻게 모으고 거르는지 그대로 적었습니다.</p>
-            </div>
-          </div>
-          <div className="stat-row">
-            <div className="stat-tile">
-              <small>가격 기록 (prices.csv)</small>
-              <b>{num(META.rawCsvRows)}<i>행</i></b>
-              <p>{dateDot(META.firstDate)} ~ {dateDot(META.lastDate)} · {META.distinctDates}개 관측일 · 가드 통과 {num(META.historyRows)}행</p>
-            </div>
-            <div className="stat-tile">
-              <small>분석 상품 (analytics)</small>
-              <b>{num(analyticsSummary.unique_products_analyzed)}<i>개</i></b>
-              <p>KAMIS 교차 매칭 {num(META.kamisMatchedProducts)}개 · SKU 기준</p>
-            </div>
-            <div className="stat-tile">
-              <small>KAMIS 소매 기준 행</small>
-              <b>{num(META.kamisRetailRows)}<i>행</i></b>
-              <p>축산물 {META.kamisLivestockCount}종 · 농산물 {META.kamisProduceCount}종 · 파일 생성 {dateShort(String(META.kamisGeneratedAt || '').slice(0, 10))}</p>
-            </div>
-            <div className="stat-tile">
-              <small>수집 상태</small>
-              <b>{dataAgeDays === 0 ? '당일' : dataAgeDays}<i>{dataAgeDays === 0 ? '수집' : '일 경과'}</i></b>
-              <p>마지막 수집 {dateShort(META.lastDate)} · 오늘 {dateShort(todayIso)}</p>
-            </div>
-          </div>
-          <ul className="method-cols" style={{ marginTop: 14 }}>
-            <li><b>100g 환산</b> — 메가마트 공개 판매가를 상품별로 100g 단가로 환산해 비교합니다. 1kg팩도 100g으로 나눠 같은 줄에 놓습니다.</li>
-            <li><b>가격 가드</b> — 같은 상품 계열 중앙값의 0.35배 ~ 3.0배를 벗어난 값은 파싱 오류로 보고 제외합니다. 현재 {num(META.rawCsvRows)}행 중 {num(META.historyRows)}행이 통과했습니다.</li>
-            <li><b>하루 한 번 · 같은 SKU</b> — 상품 ID(date + product_id)가 기본 키이고, 같은 SKU는 하루 한 번만 기록합니다.</li>
-            <li><b>KAMIS 교차 검증</b> — aT KAMIS 전국 소매가와 같은 등급·같은 부위끼리 비교합니다. 다만 KAMIS 기준일({dateShort(META.kamisLivestockDate)})과 마지막 실측일({dateShort(META.lastDate)})은 {kamisDiffDays}일 차이가 있습니다.</li>
-            <li><b>등급 동일 비교</b> — 한우 등심 1++·1+·1등급은 각각 KAMIS의 같은 등급 등심({num(k1pp)} · {num(k1p)} · {num(k1)}원)과 맞춥니다.</li>
-            <li><b>오래된 데이터 표시</b> — 마지막 수집 후 7일이 지나면 화면에 경과일을 표시합니다. 오늘은 {dataAgeDays}일 경과{dataAgeDays === 0 ? '로 아직 신선한 상태입니다.' : '로 표시 상태입니다.'}</li>
-          </ul>
-
-          <div className="ed-grid" style={{ marginTop: 14 }} data-block="guide">
-            <article className="ed-card">
-              <div className="ed-photo"><img src={GUIDE_IMAGES.grade} alt="한우 소" loading="lazy" /></div>
-              <span className="edk">01 · 등급</span>
-              <h3>1++ · 1+ · 1등급, 무엇이 다르나</h3>
-              <p>근내지방(마블링) 순서입니다. 같은 등심이라도 등급에 따라 100g 단가가 두 배 가까이 차이 납니다.</p>
-              <div className="ed-table">
-                <div><span>1++등급 등심 · KAMIS</span><b>{won(k1pp)}</b></div>
-                <div><span>1+등급 등심 · KAMIS</span><b>{won(k1p)}</b></div>
-                <div><span>1등급 등심 · KAMIS</span><b>{won(k1)}</b></div>
-                <div><span>1등급 등심 · 메가마트</span><b>{won(grade1?.latest)}</b></div>
-              </div>
-            </article>
-            <article className="ed-card">
-              <div className="ed-photo"><img src={GUIDE_IMAGES.unit} alt="정육 코너 진열대" loading="lazy" /></div>
-              <span className="edk">02 · 단위</span>
-              <h3>100g 단가로 나란히</h3>
-              <p>묶음 단위가 달라도 100g으로 나누면 바로 비교됩니다. 아래는 오늘 실측값을 100g 기준으로 환산한 예입니다.</p>
-              <div className="ed-table">
-                {unitProducts.map(({ label, product }) => (
-                  <div key={label}><span>{label}</span><b>{won(product?.latest)}</b></div>
-                ))}
-              </div>
-            </article>
-            <article className="ed-card">
-              <div className="ed-photo"><img src={GUIDE_IMAGES.target} alt="그릴 위 삼겹살" loading="lazy" /></div>
-              <span className="edk">03 · 목표가</span>
-              <h3>기준선 아래로 오면 알려드립니다</h3>
-              <p>
-                지금 렛츠미트 알림 기준은 삼겹살 100g {num(META.thresholds.pork)}원 이하, 한우 100g {num(META.thresholds.beef)}원 이하입니다.
-                최신 수집가 기준 {dealProducts.length ? `${dealProducts.length}개 상품이 이미 도달했습니다.` : '아직 도달한 상품이 없습니다.'}
-              </p>
-              <div className="ed-table">
-                <div><span>삼겹살 목표</span><b>{num(META.thresholds.pork)}원 이하</b></div>
-                <div><span>한우 목표</span><b>{num(META.thresholds.beef)}원 이하</b></div>
-                <div><span>현재 도달</span><b>{dealProducts.length}개 상품</b></div>
-                <div><span>알림 채널</span><b>앱 푸시 · 메일 · ntfy</b></div>
-              </div>
-            </article>
-          </div>
-        </div>
-      </section>
-
-      {/* 07. 목표가 알림 CTA */}
+      {/* 05. 목표가 알림 CTA */}
       <section className="section" id="alerts-cta" data-block="cta" aria-labelledby="ctaTitle">
         <div className="wrap">
           <div className="cta-band">
@@ -988,17 +872,23 @@ export default function App() {
 
   useEffect(() => {
     if (route !== 'home') return undefined;
-    const ids = ['today', 'parts', 'deals', 'flow', 'guide'];
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) setActiveSection(entry.target.id);
+    const ids = ['today', 'deals', 'flow', 'parts'];
+    const line = 68 + 120; // 스티키 헤더 아래 기준선을 지난 마지막 섹션을 현재 섹션으로 본다
+    const sync = () => {
+      let current = ids[0];
+      ids.forEach((id) => {
+        const element = document.getElementById(id);
+        if (element && element.getBoundingClientRect().top <= line) current = id;
       });
-    }, { rootMargin: '-45% 0px -50% 0px' });
-    ids.forEach((id) => {
-      const element = document.getElementById(id);
-      if (element) observer.observe(element);
-    });
-    return () => observer.disconnect();
+      setActiveSection(current);
+    };
+    sync();
+    window.addEventListener('scroll', sync, { passive: true });
+    window.addEventListener('resize', sync);
+    return () => {
+      window.removeEventListener('scroll', sync);
+      window.removeEventListener('resize', sync);
+    };
   }, [route]);
 
   useEffect(() => {
@@ -1093,10 +983,9 @@ export default function App() {
         </div>
         <nav>
           <a href="#today" onClick={() => setDrawerOpen(false)}>오늘 시세 <span>실측 vs KAMIS</span></a>
-          <a href="#parts" onClick={() => setDrawerOpen(false)}>부위별 비교 <span>KAMIS {META.kamisLivestockCount}종</span></a>
           <a href="#deals" onClick={() => setDrawerOpen(false)}>마트 특가 <span>최저가 순위 {activeCount}</span></a>
           <a href="#flow" onClick={() => setDrawerOpen(false)}>가격 흐름 <span>{META.distinctDates}일</span></a>
-          <a href="#guide" onClick={() => setDrawerOpen(false)}>구매 가이드 <span>등급·단위</span></a>
+          <a href="#parts" onClick={() => setDrawerOpen(false)}>부위별 비교 <span>KAMIS {META.kamisLivestockCount}종</span></a>
           <a href="#mypage" onClick={() => setDrawerOpen(false)}>내 알림·찜 <span>목표가 {badgeCount}</span></a>
         </nav>
         <p className="drawer-note">
@@ -1136,7 +1025,6 @@ export default function App() {
       ) : (
         <HomePage
           dataAgeDays={dataAgeDays}
-          todayIso={todayIso}
           favs={safeFavs}
           toggleFav={toggleFav}
           alertToggles={safeToggles}

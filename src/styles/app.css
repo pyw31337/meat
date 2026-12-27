@@ -137,7 +137,7 @@ svg { display: block; }
   body { padding-bottom: 64px; }
   .tabbar {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 70;
-    display: grid; grid-template-columns: repeat(6, minmax(0, 1fr));
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
     background: rgba(255,255,255,.96); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
     border-top: 1px solid var(--line, #e9e6e1);
     padding: 6px 16px calc(6px + env(safe-area-inset-bottom, 0px));
@@ -147,7 +147,7 @@ svg { display: block; }
   .tabbar a.on { color: var(--accent, #c2261e); }
   .tabbar a b { font-weight: 800; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 }
-@media (max-width: 360px) { .tabbar a { font-size: 9.5px; /* design-guard: allow min-font geometry: 320px 6탭 한 줄 라벨 최대 5글자가 48px 칸에 들어가는 하한 */ } .tabbar a svg { width: 18px; height: 18px; } }
+@media (max-width: 360px) { .tabbar a svg { width: 18px; height: 18px; } }
 
 /* ---------- 푸터 ---------- */
 footer.ft { background: var(--ft-bg, var(--surface-2, #f7f6f3)); border-top: 1px solid var(--line, #e9e6e1); margin-top: 72px; padding: 38px 0 34px; }
@@ -192,6 +192,9 @@ footer.ft { background: var(--ft-bg, var(--surface-2, #f7f6f3)); border-top: 1px
 .hr { height: 1px; background: var(--line, #e9e6e1); border: 0; margin: 0; }
 .section { padding: 56px 0 0; }
 @media (max-width: 720px) { .section { padding: 40px 0 0; } }
+/* 같은 섹션 안의 두 번째 블록(부위별 비교: 실측 vs KAMIS 보드 아래 KAMIS 전국 소매) */
+.sub-block { margin-top: 56px; }
+@media (max-width: 720px) { .sub-block { margin-top: 40px; } }
 
 /* ---------- 공용 스위치 ---------- */
 .sw { width: 48px; height: 28px; border-radius: 99px; background: #d9d4cc; position: relative; flex: none; transition: background .18s ease; }
@@ -402,32 +405,7 @@ html { color-scheme: light; background: var(--bg); }
 @media (max-width: 860px) { .cal-strip { grid-template-columns: repeat(15, minmax(0, 1fr)); } .cal-day em { display: none; } }
 @media (max-width: 480px) { .cal-strip { grid-template-columns: repeat(10, minmax(0, 1fr)); } }
 
-/* ---------- 방법론 · 가이드 ---------- */
-.stat-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
-@media (max-width: 860px) { .stat-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.stat-tile { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px var(--card-x) 14px; }
-.stat-tile small { display: block; font-size: 12px; font-weight: 750; color: var(--muted); letter-spacing: .03em; }
-.stat-tile b { display: block; margin-top: 4px; font-size: clamp(24px, 2.6vw, 34px); font-weight: 880; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; line-height: 1.1; }
-.stat-tile b i { font-style: normal; font-size: 13px; font-weight: 750; color: var(--muted); margin-left: 3px; }
-.stat-tile p { margin-top: 5px; font-size: 12px; color: var(--muted); line-height: 1.5; }
-.method-cols { margin-top: 14px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 28px; }
-@media (max-width: 760px) { .method-cols { grid-template-columns: minmax(0, 1fr); } }
-.method-cols li { position: relative; padding-left: 14px; font-size: 12.5px; color: #443f38; line-height: 1.6; }
-.method-cols li::before { content: ''; position: absolute; left: 0; top: 9px; width: 5px; height: 5px; border-radius: 1px; background: var(--accent); }
-
-.ed-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-@media (max-width: 860px) { .ed-grid { grid-template-columns: minmax(0, 1fr); } }
-.ed-card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px var(--card-x); display: flex; flex-direction: column; gap: 8px; }
-.ed-card .edk { font-size: 12px; font-weight: 800; color: var(--accent); letter-spacing: .08em; }
-.ed-card h3 { font-size: 19px; font-weight: 850; letter-spacing: -0.025em; }
-.ed-card p { font-size: 13px; color: #443f38; line-height: 1.62; }
-.ed-table { margin-top: 4px; border-top: 1px solid var(--line); }
-.ed-table div { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 12px; font-weight: 700; }
-.ed-table div span { color: var(--muted); font-weight: 650; }
-.ed-table div b { font-variant-numeric: tabular-nums; font-weight: 850; }
-.ed-photo { border-radius: 6px; overflow: hidden; aspect-ratio: 16 / 9; }
-.ed-photo img { width: 100%; height: 100%; object-fit: cover; }
-
+/* ---------- 목표가 알림 CTA ---------- */
 .cta-band { background: var(--surface); border: 1px solid var(--line-strong); border-top: 3px solid var(--accent); border-radius: 10px; padding: 26px var(--card-x); display: flex; align-items: center; justify-content: space-between; gap: 18px 28px; flex-wrap: wrap; }
 .cta-band h2 { font-size: clamp(21px, 2.4vw, 30px); font-weight: 870; letter-spacing: -0.03em; line-height: 1.18; }
 .cta-band p { margin-top: 8px; font-size: 13px; color: var(--muted); line-height: 1.6; max-width: 560px; }
