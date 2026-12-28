@@ -217,7 +217,7 @@ function HomePage({
           <div className="mh-stats">
             <div><small>수집 마트</small><b>메가마트 <i>1곳</i></b></div>
             <div><small>관측 상품</small><b>{activeCount}개 <i>계열</i></b></div>
-            <div><small>KAMIS 부위</small><b>{META.kamisLivestockCount}종 <i>{dateShort(META.kamisLivestockDate)} 기준</i></b></div>
+            <div><small>KAMIS 부위</small><b>{META.kamisLivestockCount}종 <i>{dateShort(META.kamisLivestockDate)} 기준{META.kamisAgeDays > 4 ? ` · ${META.kamisAgeDays}일 전 ⚠노후` : ''}</i></b></div>
             <div><small>마지막 수집</small><b>{dateShort(META.lastDate)} <i>{ageText(dataAgeDays)}</i></b></div>
           </div>
         </div>
@@ -991,7 +991,7 @@ export default function App() {
         </nav>
         <p className="drawer-note">
           메가마트 공개 판매가 {dateDot(META.firstDate)} ~ {dateDot(META.lastDate)} ({num(META.rawCsvRows)}행)<br />
-          KAMIS 전국 소매 {dateDot(META.kamisLivestockDate)} · {dataAgeDays === 0 ? '오늘 수집' : `마지막 수집 후 ${dataAgeDays}일 경과`}
+          KAMIS 전국 소매 {dateDot(META.kamisLivestockDate)} · {META.kamisAgeDays === 0 ? '오늘 기준' : `${META.kamisAgeDays}일 전 기준${META.kamisAgeDays > 4 ? ' · ⚠ 노후 주의' : ''}`}
         </p>
       </aside>
 
