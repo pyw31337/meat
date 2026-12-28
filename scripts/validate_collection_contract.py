@@ -57,6 +57,9 @@ def validate(contract: dict, fieldnames: list[str] | None, rows: list[dict], dat
     catalog = projection.get("tracked_catalog") or {}
     required = _catalog_entries(catalog.get("required"))
     stock_dependent = _catalog_entries(catalog.get("stock_dependent"))
+    # Retired SKUs stay in history/prices.csv (rows are never deleted) but are
+    # excluded from today's projection checks so they do not count as untracked.
+    excluded_ids = {item["product_id"] for item in _catalog_entries(catalog.get("excluded"))}
     tracked_ids = {item["product_id"] for item in required + stock_dependent}
     expected = len(required) if required else int(projection.get("expected_product_count") or 11)
     expected_max = len(required) + len(stock_dependent) if required else expected
@@ -75,7 +78,11 @@ def validate(contract: dict, fieldnames: list[str] | None, rows: list[dict], dat
     if list(fieldnames or []) != fields:
         violations.append(f"projection_fields_mismatch: expected={fields} actual={list(fieldnames or [])}")
 
-    today_rows = [row for row in rows if str(row.get("date") or "").strip() == date]
+    today_rows = [
+        row for row in rows
+        if str(row.get("date") or "").strip() == date
+        and str(row.get("product_id") or "").strip() not in excluded_ids
+    ]
     if not required and len(today_rows) != expected:
         violations.append(
             f"today_row_count_mismatch: date={date} expected={expected} actual={len(today_rows)}"

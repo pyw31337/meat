@@ -29,10 +29,6 @@ export const KAMIS_GRADE_MAP = Object.freeze({
   'beef-grade-1-1kg': '소/등심(1등급)',
   'pork-belly-100g': '돼지/삼겹살',
   'pork-belly-1kg': '돼지/삼겹살',
-  'pork-flower-600g': '돼지/삼겹살',
-  'pork-porkvalley-100g': '돼지/삼겹살',
-  'pork-jeju-100g': '돼지/삼겹살',
-  'pork-black-100g': '돼지/삼겹살',
 });
 
 export const PRODUCT_PHOTOS = Object.freeze({
@@ -42,10 +38,6 @@ export const PRODUCT_PHOTOS = Object.freeze({
   'beef-grade-1-1kg': 'hanwoo-cattle.jpg',
   'pork-belly-100g': 'hero-samgyeopsal.jpg',
   'pork-belly-1kg': 'pork-belly-mesh.jpg',
-  'pork-flower-600g': 'pork-belly-griddle.jpg',
-  'pork-porkvalley-100g': 'pork-belly-plate.jpg',
-  'pork-jeju-100g': 'pork-belly-table.jpg',
-  'pork-black-100g': 'pork-neck-table.jpg',
 });
 
 const CORE_ORDER = [
@@ -55,10 +47,6 @@ const CORE_ORDER = [
   'beef-grade-1-1kg',
   'pork-belly-100g',
   'pork-belly-1kg',
-  'pork-flower-600g',
-  'pork-porkvalley-100g',
-  'pork-jeju-100g',
-  'pork-black-100g',
 ];
 
 const PRICE_BANDS = [
@@ -107,6 +95,92 @@ function productPhoto(product) {
  * @param {object} [input.contractStatus]
  * @param {string} input.today YYYY-MM-DD (Asia/Seoul)
  */
+function histDate(value) {
+  return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : null;
+}
+
+function buildHotsale(hotsaleLatest, hotsaleCsv, hotsaleCoupang) {
+  if (!hotsaleLatest || !Array.isArray(hotsaleLatest.products)) return null;
+  const rows = hotsaleCsv ? parseCsv(hotsaleCsv) : [];
+  const [header = [], ...body] = rows;
+  const index = Object.fromEntries(header.map((field, i) => [field.trim(), i]));
+  const seriesByCode = new Map();
+  for (const row of body) {
+    const date = histDate(String(row[index.date] || '').trim());
+    const code = String(row[index.product_code] || '').trim();
+    const price = Number(row[index.price]);
+    const unitPrice = row[index.unit_price] === undefined || row[index.unit_price] === ''
+      ? null
+      : Number(row[index.unit_price]);
+    if (!date || !code || !Number.isFinite(price) || price <= 0) continue;
+    const entry = seriesByCode.get(code) || { price: new Map(), unitPrice: new Map() };
+    entry.price.set(date, price);
+    if (unitPrice !== null && Number.isFinite(unitPrice) && unitPrice > 0) entry.unitPrice.set(date, unitPrice);
+    seriesByCode.set(code, entry);
+  }
+
+  const coupangItems = hotsaleCoupang?.items || {};
+  const products = hotsaleLatest.products.map((item) => {
+    const history = seriesByCode.get(item.productCode);
+    const series = history ? [...history.price.entries()].sort((a, b) => a[0].localeCompare(b[0])) : [[hotsaleLatest.collectedDate, item.price]];
+    const unitSeries = history ? [...history.unitPrice.entries()].sort((a, b) => a[0].localeCompare(b[0])) : [];
+    const c = coupangItems[item.productCode];
+    let coupang = null;
+    let vsCoupangPct = null;
+    if (c && Number.isFinite(Number(c.coupang_unit_price)) && c.coupang_unit_price > 0) {
+      // Compare like with like: both sides must use the same 100g / 100ml label.
+      const comparable = item.unitPrice !== null && item.unitLabel && c.coupang_unit_label === item.unitLabel;
+      if (comparable) vsCoupangPct = round((item.unitPrice / c.coupang_unit_price - 1) * 100, 1);
+      coupang = {
+        name: c.coupang_name,
+        price: c.coupang_price,
+        qty: c.coupang_qty,
+        unitPrice: c.coupang_unit_price,
+        unitPrice10: c.coupang_unit_price_10 ?? null,
+        unitLabel: c.coupang_unit_label,
+        url: c.url,
+        source: c.source,
+        indexedAt: c.indexed_at || null,
+        match: c.match || null,
+        note: c.note || null,
+      };
+    }
+    return {
+      ...item,
+      series,
+      unitSeries,
+      historyDays: series.length,
+      coupang,
+      vsCoupangPct,
+    };
+  });
+
+  const dates = [...new Set(products.flatMap((p) => p.series.map(([date]) => date)))].sort();
+  const verified = products.filter((p) => p.coupang).length;
+  const last = dates.at(-1) || hotsaleLatest.collectedDate || null;
+  return {
+    meta: {
+      source: hotsaleLatest.source || null,
+      exhibitionId: hotsaleLatest.exhibitionId || null,
+      exhibitionName: hotsaleLatest.exhibitionName || null,
+      eventStart: hotsaleLatest.eventStart || null,
+      eventEnd: hotsaleLatest.eventEnd || null,
+      collectedAt: hotsaleLatest.collectedAt || null,
+      collectedDate: hotsaleLatest.collectedDate || last,
+      lastDate: last,
+      firstDate: dates[0] || null,
+      historyDays: dates.length,
+      total: products.length,
+      verifiedCount: verified,
+      pendingCount: products.length - verified,
+      coupangCheckedAt: hotsaleCoupang?.checked_at || null,
+      coupangMethodNote: hotsaleCoupang?.method_note || null,
+    },
+    categories: hotsaleLatest.categories || [],
+    products,
+  };
+}
+
 export function buildMeatData({
   pricesCsv,
   analytics,
@@ -114,6 +188,9 @@ export function buildMeatData({
   observability = null,
   notificationStatus = null,
   contractStatus = null,
+  hotsaleLatest = null,
+  hotsalePricesCsv = null,
+  hotsaleCoupang = null,
   today,
 }) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(today || '')) {
@@ -304,5 +381,6 @@ export function buildMeatData({
       beef: active.filter((p) => p.category === 'beef').length,
       pork: active.filter((p) => p.category === 'pork').length,
     },
+    hotsale: buildHotsale(hotsaleLatest, hotsalePricesCsv, hotsaleCoupang),
   };
 }

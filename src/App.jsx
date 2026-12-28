@@ -3,6 +3,7 @@ import meatData from './generated/meat-data.json';
 import MyPage from './MyPage.jsx';
 import LineChart from './components/LineChart.jsx';
 import ProductDetail from './components/ProductDetail.jsx';
+import HotsaleDetail from './components/HotsaleDetail.jsx';
 import photosCredits from './data/photos-credits.json';
 import { useStoredState } from './lib/useStoredState.js';
 import {
@@ -28,12 +29,12 @@ import {
   DealsTabIcon,
   FlowTabIcon,
   HeartIcon,
+  HotTabIcon,
   MeatMarkIcon,
   MenuIcon,
   MyPageTabIcon,
   PartsTabIcon,
   SearchIcon,
-  TodayTabIcon,
 } from './components/icons.jsx';
 
 const D = meatData;
@@ -51,16 +52,21 @@ const cheapestByCategory = (category) => [...active]
   .filter((product) => product.category === category)
   .sort((a, b) => a.latest - b.latest)[0];
 
+const HS = D.hotsale || null;
+const HS_META = HS?.meta || null;
+const HS_PRODUCTS = HS?.products || [];
+const HS_CATS = HS ? [{ name: '전체', count: HS.meta.total }, ...HS.categories] : [];
+
 const NAV = [
-  { id: 'today', label: '오늘 시세' },
   { id: 'deals', label: '마트 특가' },
+  { id: 'hotsale', label: '핫세일' },
   { id: 'flow', label: '가격 흐름' },
   { id: 'parts', label: '부위별 비교' },
 ];
 
 const TABS = [
-  { id: 'today', label: '오늘 시세', Icon: TodayTabIcon },
   { id: 'deals', label: '마트 특가', Icon: DealsTabIcon },
+  { id: 'hotsale', label: '핫세일', Icon: HotTabIcon },
   { id: 'flow', label: '가격 흐름', Icon: FlowTabIcon },
   { id: 'parts', label: '부위 비교', Icon: PartsTabIcon },
   { id: 'mypage', label: '알림·찜', Icon: MyPageTabIcon },
@@ -111,6 +117,16 @@ const SEARCH_ITEMS = (() => {
         .toLowerCase(),
     });
   });
+  HS_PRODUCTS.forEach((item) => {
+    items.push({
+      kind: '핫세일',
+      name: item.name,
+      sub: `${item.unitLabel ? `${num(item.unitPrice)}원/${item.unitLabel.replace('당', '')}` : item.unit || '단가 미제공'} · ${won(item.price)}${item.coupang ? ` · 쿠팡 ${num(item.coupang.unitPrice)}원 비교` : ' · 쿠팡 비교 대기'}`,
+      price: won(item.price),
+      target: 'hotsale',
+      hay: [item.name, item.category, item.categoryPath, item.productCode, item.origin, item.brand].join(' ').toLowerCase(),
+    });
+  });
   D.kamisLivestock.forEach((row) => {
     items.push({
       kind: '부위',
@@ -138,6 +154,37 @@ const USED_CREDITS = Object.values(photosCredits).filter((credit) => (
   USED_PHOTO_FILES.has(String(credit.file || '').split('/').pop())
 ));
 
+function Sparkline({ series, regularPrice }) {
+  const values = series.map(([, value]) => value);
+  if (!values.length) return null;
+  const W = 120;
+  const H = 30;
+  const P = 5;
+  const flat = [...values, ...(regularPrice ? [regularPrice] : [])];
+  const min = Math.min(...flat);
+  const max = Math.max(...flat);
+  const span = max - min || (max * 0.1) || 1;
+  const y = (value) => P + (1 - (value - min) / span) * (H - P * 2);
+  const x = (index) => (values.length === 1 ? W - P : P + (index / (values.length - 1)) * (W - P * 2));
+  const coords = values.map((value, index) => [x(index), y(value)]);
+  const path = coords.map(([px, py], index) => `${index === 0 ? 'M' : 'L'}${px.toFixed(1)},${py.toFixed(1)}`).join(' ');
+  return (
+    <svg className="hc-spark" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true">
+      {regularPrice && regularPrice !== values.at(-1) ? (
+        <line x1={P} x2={W - P} y1={y(regularPrice)} y2={y(regularPrice)} stroke="#CFC7B9" strokeWidth="1" strokeDasharray="3 3" />
+      ) : null}
+      {values.length > 1 ? <path d={path} fill="none" stroke="#7A1F2B" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /> : null}
+      <circle cx={coords.at(-1)[0]} cy={coords.at(-1)[1]} r="2.6" fill="#7A1F2B" stroke="#fff" strokeWidth="1" />
+    </svg>
+  );
+}
+
+const HOT_SORTS = {
+  recommend: (a, b) => a.rank - b.rank,
+  discount: (a, b) => b.discountRate - a.discountRate || a.rank - b.rank,
+  price: (a, b) => a.price - b.price || a.rank - b.rank,
+};
+
 function HomePage({
   dataAgeDays,
   favs,
@@ -148,6 +195,7 @@ function HomePage({
   navigateTo,
   showToast,
   openDetail,
+  openHotsale,
 }) {
   const [boardCat, setBoardCat] = useState('all');
   const [cardCat, setCardCat] = useState('all');
@@ -155,6 +203,9 @@ function HomePage({
   const [kamisTab, setKamisTab] = useState('beef');
   const [rangeDays, setRangeDays] = useState(30);
   const [onSeries, setOnSeries] = useState(['beef-grade-1pp', 'pork-belly-100g']);
+  const [hotCat, setHotCat] = useState('all');
+  const [hotSort, setHotSort] = useState('recommend');
+  const [hotLimit, setHotLimit] = useState(12);
 
   const boardList = byPrice.filter((product) => boardCat === 'all' || product.category === boardCat);
   const boardMax = Math.max(...boardList.flatMap((product) => [product.latest, product.kamisPrice || 0]), 1);
@@ -201,29 +252,14 @@ function HomePage({
     ? `지금은 ${dealProducts.map((product) => `${product.name}(${num(product.latest)}원)`).join(', ')}이 목표가에 도달했습니다.`
     : `오늘(${dateShort(META.lastDate)}) 기준 목표가 도달 상품은 없습니다. 삼겹살 최저 ${num(porkMin?.latest)}원, 한우 최저 ${num(beefMin?.latest)}원입니다.`;
 
+  const hotList = HS_PRODUCTS
+    .filter((product) => hotCat === 'all' || product.category === hotCat)
+    .sort(HOT_SORTS[hotSort] || HOT_SORTS.recommend);
+  const hotVisible = hotList.slice(0, hotLimit);
+
   return (
     <main id="main">
-      {/* 01. 마스트헤드 */}
-      <section id="today" aria-label="오늘의 고기 단가">
-        <div className="wrap masthead" data-block="masthead">
-          <div className="mh-left">
-            <p className="eyebrow"><span>Letsmeat Research Board</span><span>· {dateDotFull(META.lastDate)} 기준</span></p>
-            <h1>오늘의 고기 단가 —<br />마트 최저가 리서치</h1>
-            <p className="mh-sub">
-              메가마트 실측 {activeCount}개 상품 × aT KAMIS 전국 소매 {META.kamisLivestockCount}개 부위({dateDotFull(META.kamisLivestockDate)} 기준).
-              같은 등급·같은 부위를 100g 단가로 맞춰 놓고 비교했습니다.
-            </p>
-          </div>
-          <div className="mh-stats">
-            <div><small>수집 마트</small><b>메가마트 <i>1곳</i></b></div>
-            <div><small>관측 상품</small><b>{activeCount}개 <i>계열</i></b></div>
-            <div><small>KAMIS 부위</small><b>{META.kamisLivestockCount}종 <i>{dateShort(META.kamisLivestockDate)} 기준</i></b></div>
-            <div><small>마지막 수집</small><b>{dateShort(META.lastDate)} <i>{ageText(dataAgeDays)}</i></b></div>
-          </div>
-        </div>
-      </section>
-
-      {/* 02. 마트 특가 — 마트·상품별 100g 최저가 사진 카드 */}
+      {/* 01. 마트 특가 — 마트·상품별 100g 최저가 사진 카드 */}
       <section className="section" id="deals" data-block="lowest" aria-labelledby="lowestTitle">
         <div className="wrap">
           <div className="sec-head">
@@ -312,12 +348,129 @@ function HomePage({
         </div>
       </section>
 
+      {/* 02. 핫세일 — 고기 보드와 다른 분류: 메가마트 HOT 세일 × 쿠팡 단가 비교 × 가격 추이 */}
+      {HS && HS_META ? (
+        <section className="section" id="hotsale" data-block="hotsale" aria-labelledby="hotsaleTitle">
+          <div className="wrap">
+            <div className="sec-head">
+              <div>
+                <p className="eyebrow">02 · 핫세일 <span>고기 외</span></p>
+                <h2 id="hotsaleTitle">메가마트 HOT 세일 <span className="hs-count">{num(HS_META.total)}개</span></h2>
+                <p className="sub">
+                  메가마트 HOT 세일 행사 상품({dateDotFull(HS_META.eventStart)} ~ {dateDotFull(HS_META.eventEnd)})을 고기 단가 보드와 다른 분류로 모았습니다.
+                  상품의 중량·용량에 맞춰 100g·10g 또는 1개 단가로 맞추고, 확인된 쿠팡 가격과 비교합니다.
+                  {' '}마지막 수집 {dateDotFull(HS_META.lastDate)}.
+                </p>
+              </div>
+              <div className="sec-tools">
+                <div className="seg" id="hotSortSeg" role="group" aria-label="핫세일 정렬">
+                  <button type="button" data-sort="recommend" className={hotSort === 'recommend' ? 'is-on' : ''} onClick={() => { setHotSort('recommend'); setHotLimit(12); }}>추천순</button>
+                  <button type="button" data-sort="discount" className={hotSort === 'discount' ? 'is-on' : ''} onClick={() => { setHotSort('discount'); setHotLimit(12); }}>할인율순</button>
+                  <button type="button" data-sort="price" className={hotSort === 'price' ? 'is-on' : ''} onClick={() => { setHotSort('price'); setHotLimit(12); }}>가격순</button>
+                </div>
+              </div>
+            </div>
+
+            <div className="hot-summary" data-block="hot-summary">
+              <span><b>{num(HS_META.total)}</b>개 핫세일 상품</span>
+              <span><b>{num(HS_META.verifiedCount)}</b>개 쿠팡 가격 확인</span>
+              <span>쿠팡 비교 대기 <b>{num(HS_META.pendingCount)}</b>개</span>
+              <span>가격 이력 <b>{HS_META.historyDays}일</b>{HS_META.historyDays < 2 ? ' · 매일 누적' : ''}</span>
+            </div>
+            <p className="sig-note hs-note">
+              {HS_META.coupangMethodNote || '확인된 쿠팡 가격만 표시하고, 확인하지 못한 상품은 추측 없이 쿠팡 비교 대기로 둡니다.'}
+            </p>
+
+            <div className="hot-cats" id="hotCats" role="group" aria-label="핫세일 분류">
+              {HS_CATS.map((cat) => {
+                const value = cat.name === '전체' ? 'all' : cat.name;
+                return (
+                  <button
+                    type="button"
+                    key={cat.name}
+                    data-cat={value}
+                    className={hotCat === value ? 'is-on' : ''}
+                    aria-pressed={hotCat === value}
+                    onClick={() => { setHotCat(value); setHotLimit(12); }}
+                  >
+                    {cat.name} <small>{num(cat.count)}</small>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="hot-grid" id="hotGrid">
+              {hotVisible.map((product) => {
+                const c = product.coupang;
+                const cheaper = c && product.vsCoupangPct !== null && product.vsCoupangPct <= 0;
+                return (
+                  <article className="hcard" data-code={product.productCode} data-cat={product.category} key={product.productCode}>
+                    <button type="button" className="hc-open" onClick={() => openHotsale(product.productCode)} aria-label={`${product.name} 상세 보기`}>
+                      <div className="hc-photo">
+                        <img src={product.image} alt={product.name} loading="lazy" />
+                        {product.discountRate > 0 ? <span className="hc-sale">{product.discountRate}%</span> : null}
+                        <span className="hc-cat">{product.category}</span>
+                      </div>
+                      <div className="hc-body">
+                        <div className="hc-meta">{product.category} · {product.unit || '단위 미제공'}</div>
+                        <h3>{product.name}</h3>
+                        <div className="hc-price">
+                          <strong>{num(product.price)}</strong><span>원</span>
+                          {product.regularPrice > product.price ? <s>{num(product.regularPrice)}</s> : null}
+                        </div>
+                        <div className="hc-unit">
+                          {product.unitLabel && product.unitPrice !== null ? (
+                            <>
+                              {product.unitLabel} <b>{num(product.unitPrice)}원</b>
+                              {product.unitKind !== 'count' && product.unitPrice10 !== null ? (
+                                <span> · 10{product.unitKind === 'volume' ? 'ml' : 'g'}당 {num(product.unitPrice10)}원</span>
+                              ) : null}
+                            </>
+                          ) : (
+                            <span>단가 계산 불가 ({product.unit || '판매 단위 미제공'})</span>
+                          )}
+                        </div>
+                        <div className={`hc-compare${c ? (cheaper ? ' win' : ' lose') : ' wait'}`}>
+                          {c ? (
+                            <>
+                              <span>쿠팡 {num(c.unitPrice)}원/{c.unitLabel.replace('당', '')}</span>
+                              <b>{product.vsCoupangPct === null ? '단가 비교 불가' : product.vsCoupangPct <= 0 ? `${Math.abs(product.vsCoupangPct).toFixed(1)}% 저렴` : `${product.vsCoupangPct.toFixed(1)}% 비쌈`}</b>
+                            </>
+                          ) : (
+                            <>
+                              <span>쿠팡 비교 대기</span>
+                              <b>—</b>
+                            </>
+                          )}
+                        </div>
+                        <div className="hc-trend">
+                          <Sparkline series={product.series} regularPrice={product.regularPrice} />
+                          <span>가격 추이 · {product.historyDays}일 기록</span>
+                        </div>
+                      </div>
+                    </button>
+                  </article>
+                );
+              })}
+            </div>
+            {hotList.length === 0 ? <p className="sm-empty">이 분류에는 핫세일 상품이 없습니다.</p> : null}
+            {hotList.length > hotLimit ? (
+              <div className="hot-more-wrap">
+                <button type="button" className="btn btn-ghost" id="hotMore" onClick={() => setHotLimit(hotLimit + 24)}>
+                  더 보기 ({num(hotVisible.length)} / {num(hotList.length)})
+                </button>
+              </div>
+            ) : null}
+          </div>
+        </section>
+      ) : null}
+
       {/* 03. 가격 흐름 + 수집 달력 */}
       <section className="section" id="flow" data-block="history" aria-labelledby="flowTitle">
         <div className="wrap">
           <div className="sec-head">
             <div>
-              <p className="eyebrow">02 · 가격 흐름</p>
+              <p className="eyebrow">03 · 가격 흐름</p>
               <h2 id="flowTitle">{META.distinctDates}일 기록과 수집 달력</h2>
               <p className="sub">
                 {dateDot(META.firstDate)} ~ {dateDot(META.lastDate)} · {num(META.rawCsvRows)}행 · {META.distinctDates}개 관측일.
@@ -409,7 +562,7 @@ function HomePage({
             <div className="panel">
               <div className="panel-head">
                 <div>
-                  <p className="panel-kicker">03 · 부위별 비교 · 실측 시세 vs KAMIS</p>
+                  <p className="panel-kicker">04 · 부위별 비교 · 실측 시세 vs KAMIS</p>
                   <h2>부위·등급별 100g 단가 <span>— 메가마트 vs 전국 소매</span></h2>
                   <p>짙은 막대 = 메가마트 실측({dateDotFull(META.lastDate)}) · 회색 막대 = KAMIS 전국 소매({dateDotFull(META.kamisLivestockDate)})</p>
                 </div>
@@ -535,7 +688,7 @@ function HomePage({
         <div className="wrap sub-block" data-block="kamis">
           <div className="sec-head">
             <div>
-              <p className="eyebrow">04 · KAMIS 전국 소매</p>
+              <p className="eyebrow">05 · KAMIS 전국 소매</p>
               <h2 id="kamisTitle">KAMIS 전국 소매 시세 {META.kamisLivestockCount}종</h2>
               <p className="sub">
                 aT KAMIS 축산물 소매가 · 기준일 {dateDotFull(META.kamisLivestockDate)} · 전일 대비 포함.
@@ -700,12 +853,13 @@ export default function App() {
   const [route, setRoute] = useState(() => (
     typeof window !== 'undefined' && window.location.hash === '#mypage' ? 'mypage' : 'home'
   ));
-  const [activeSection, setActiveSection] = useState('today');
+  const [activeSection, setActiveSection] = useState('deals');
   const [pendingScroll, setPendingScroll] = useState(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [detailId, setDetailId] = useState(null);
+  const [hotsaleDetailCode, setHotsaleDetailCode] = useState(null);
   const [toast, setToast] = useState({ msg: '', on: false });
   const toastTimer = useRef(null);
 
@@ -810,6 +964,10 @@ export default function App() {
     setDetailId(productId);
   }, [addRecent]);
 
+  const openHotsale = useCallback((productCode) => {
+    setHotsaleDetailCode(productCode);
+  }, []);
+
   const clearRecent = useCallback(() => {
     setRecent([]);
     showToast('최근 본 상품 기록을 지웠습니다');
@@ -849,7 +1007,7 @@ export default function App() {
         return;
       }
       setRoute('home');
-      setPendingScroll(hash || 'today');
+      setPendingScroll(hash || 'deals');
       if (!hash) window.scrollTo({ top: 0 });
     };
     window.addEventListener('hashchange', onHashChange);
@@ -865,7 +1023,7 @@ export default function App() {
     const timer = setTimeout(() => {
       const element = document.getElementById(pendingScroll);
       if (element) element.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      else if (pendingScroll === 'today') window.scrollTo({ top: 0, behavior: 'smooth' });
+      else if (pendingScroll === 'deals') window.scrollTo({ top: 0, behavior: 'smooth' });
       setPendingScroll(null);
     }, 30);
     return () => clearTimeout(timer);
@@ -873,7 +1031,7 @@ export default function App() {
 
   useEffect(() => {
     if (route !== 'home') return undefined;
-    const ids = ['today', 'deals', 'flow', 'parts'];
+    const ids = ['deals', 'hotsale', 'flow', 'parts'];
     const line = 68 + 120; // 스티키 헤더 아래 기준선을 지난 마지막 섹션을 현재 섹션으로 본다
     const sync = () => {
       let current = ids[0];
@@ -898,8 +1056,9 @@ export default function App() {
         setSearchOpen(false);
         setDrawerOpen(false);
         setDetailId(null);
+        setHotsaleDetailCode(null);
       }
-      if (event.key === '/' && !searchOpen && !detailId) {
+      if (event.key === '/' && !searchOpen && !detailId && !hotsaleDetailCode) {
         const tag = String(document.activeElement?.tagName || '').toUpperCase();
         const editable = tag === 'INPUT' || tag === 'TEXTAREA' || document.activeElement?.isContentEditable;
         if (!editable) {
@@ -911,7 +1070,7 @@ export default function App() {
     };
     document.addEventListener('keydown', onKeyDown);
     return () => document.removeEventListener('keydown', onKeyDown);
-  }, [searchOpen, detailId]);
+  }, [searchOpen, detailId, hotsaleDetailCode]);
 
   const enabledGlobal = (safeToggles.pork ? 1 : 0) + (safeToggles.beef ? 1 : 0);
   const badgeCount = enabledGlobal + Object.keys(safeTargets).length;
@@ -923,6 +1082,9 @@ export default function App() {
   };
 
   const detailProduct = detailId ? byId[detailId] : null;
+  const hotsaleDetailProduct = hotsaleDetailCode
+    ? HS_PRODUCTS.find((product) => product.productCode === hotsaleDetailCode)
+    : null;
 
   return (
     <div className="theme-b">
@@ -930,10 +1092,14 @@ export default function App() {
 
       <header className="hdr">
         <div className="hdr-in">
-          <a className="brand" href="#today" aria-label="렛츠미트 홈" onClick={() => setDrawerOpen(false)}>
+          <a className="brand" href="#deals" aria-label="렛츠미트 홈" onClick={() => setDrawerOpen(false)}>
             <span className="brand-mark"><MeatMarkIcon /></span>
-            <span className="brand-txt"><strong>렛츠미트</strong><small>오늘의 고기 단가 · 리서치 보드</small></span>
+            <span className="brand-txt"><strong>렛츠미트</strong><small>마트 최저가 · 리서치 보드</small></span>
           </a>
+          <span className="hdr-last" id="hdrLastCollected" aria-label={`마지막 수집 ${dateDotFull(META.lastDate)}`}>
+            <span className="hl-long">마지막 수집 <b>{dateShort(META.lastDate)}</b></span>
+            <span className="hl-short"><b>{dateShort(META.lastDate)}</b> 수집</span>
+          </span>
           <nav className="site-nav" aria-label="주 메뉴">
             {NAV.map((item) => (
               <a
@@ -983,8 +1149,8 @@ export default function App() {
           </button>
         </div>
         <nav>
-          <a href="#today" onClick={() => setDrawerOpen(false)}>오늘 시세 <span>실측 vs KAMIS</span></a>
-          <a href="#deals" onClick={() => setDrawerOpen(false)}>마트 특가 <span>최저가 순위 {activeCount}</span></a>
+          <a href="#deals" onClick={() => setDrawerOpen(false)}>마트 특가 <span>실측 vs KAMIS {activeCount}</span></a>
+          {HS_META ? <a href="#hotsale" onClick={() => setDrawerOpen(false)}>핫세일 <span>HOT 세일 {num(HS_META.total)}개</span></a> : null}
           <a href="#flow" onClick={() => setDrawerOpen(false)}>가격 흐름 <span>{META.distinctDates}일</span></a>
           <a href="#parts" onClick={() => setDrawerOpen(false)}>부위별 비교 <span>KAMIS {META.kamisLivestockCount}종</span></a>
           <a href="#mypage" onClick={() => setDrawerOpen(false)}>내 알림·찜 <span>목표가 {badgeCount}개</span></a>
@@ -1034,6 +1200,7 @@ export default function App() {
           navigateTo={navigateTo}
           showToast={showToast}
           openDetail={openDetail}
+          openHotsale={openHotsale}
         />
       )}
 
@@ -1048,6 +1215,7 @@ export default function App() {
             <p className="ft-note" style={{ marginTop: 12 }}>
               데이터: 메가마트 공개 판매가 {dateDot(META.firstDate)} ~ {dateDot(META.lastDate)} ({num(META.rawCsvRows)}행 · {META.distinctDates}관측일) ·
               {' '}aT KAMIS 전국 소매 {dateDot(META.kamisLivestockDate)} (축산물 {META.kamisLivestockCount}종) ·
+              {HS_META ? ` 메가마트 HOT 세일 ${num(HS_META.total)}개(${dateDot(HS_META.lastDate)} · 쿠팡 비교 확인 ${HS_META.verifiedCount}개) ·` : ''}
               {' '}사진: Wikimedia Commons (CC0 · CC BY · CC BY-SA, <a href="./photos-credits.json" target="_blank" rel="noreferrer">photos-credits.json</a>).
             </p>
             <details className="ft-credits">
@@ -1091,6 +1259,15 @@ export default function App() {
           target={safeTargets[detailProduct.productId]}
           onSaveTarget={saveTarget}
           onClose={() => setDetailId(null)}
+        />
+      )}
+
+      {hotsaleDetailProduct && HS_META && (
+        <HotsaleDetail
+          key={hotsaleDetailProduct.productCode}
+          product={hotsaleDetailProduct}
+          meta={HS_META}
+          onClose={() => setHotsaleDetailCode(null)}
         />
       )}
 

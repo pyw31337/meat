@@ -9,7 +9,7 @@ function niceStep(raw) {
   return nice * power;
 }
 
-export default function LineChart({ series, days, endDate, firstDate }) {
+export default function LineChart({ series, days, endDate, firstDate, valueSuffix = '원/100g' }) {
   const wrapRef = useRef(null);
   const [tip, setTip] = useState(null);
   const [boxW, setBoxW] = useState(0);
@@ -50,7 +50,8 @@ export default function LineChart({ series, days, endDate, firstDate }) {
     const step = niceStep((rawMax - rawMin) / 4 || rawMax / 4 || 1);
     const lo = Math.max(0, Math.floor(rawMin / step) * step);
     const hi = Math.max(lo + step, Math.ceil(rawMax / step) * step);
-    const totalDays = Math.max(1, diffDays(endDate, start));
+    const rawDays = diffDays(endDate, start);
+    const totalDays = Math.max(1, rawDays);
     const x = (date) => M.l + (diffDays(date, start) / totalDays) * innerW;
     const y = (value) => M.t + (1 - (value - lo) / (hi - lo)) * innerH;
 
@@ -68,18 +69,30 @@ export default function LineChart({ series, days, endDate, firstDate }) {
     }
 
     const xticks = [];
-    const ticks = 5;
-    for (let i = 0; i <= ticks; i += 1) {
-      const date = shiftDate(start, Math.round((totalDays * i) / ticks));
+    if (rawDays <= 0) {
       xticks.push(
         <text
-          key={`xt-${date}`}
-          x={x(date)}
+          key={`xt-${start}`}
+          x={x(start)}
           y={H - 8}
-          textAnchor={i === 0 ? 'start' : i === ticks ? 'end' : 'middle'}
+          textAnchor="middle"
           className="lc-axis"
-        >{dateShort(date)}</text>,
+        >{dateShort(start)}</text>,
       );
+    } else {
+      const ticks = 5;
+      for (let i = 0; i <= ticks; i += 1) {
+        const date = shiftDate(start, Math.round((totalDays * i) / ticks));
+        xticks.push(
+          <text
+            key={`xt-${date}`}
+            x={x(date)}
+            y={H - 8}
+            textAnchor={i === 0 ? 'start' : i === ticks ? 'end' : 'middle'}
+            className="lc-axis"
+          >{dateShort(date)}</text>,
+        );
+      }
     }
 
     const paths = [];
@@ -174,7 +187,7 @@ export default function LineChart({ series, days, endDate, firstDate }) {
         </>
       ),
     };
-  }, [series, days, endDate, firstDate, boxW]);
+  }, [series, days, endDate, firstDate, boxW, valueSuffix]);
 
   if (!chart) {
     return <div className="lc-wrap"><p className="sig-note">선택한 기간에 표시할 기록이 없습니다.</p></div>;
@@ -195,7 +208,7 @@ export default function LineChart({ series, days, endDate, firstDate }) {
         {tip ? (
           <>
             <b>{tip.name}</b>
-            <span>{dateKo(tip.date)} · {num(tip.value)}원/100g</span>
+            <span>{dateKo(tip.date)} · {num(tip.value)}{valueSuffix}</span>
           </>
         ) : null}
       </div>

@@ -89,14 +89,28 @@ function supplementaryName(name) {
     .trim();
 }
 
+// 2026-12-28 사용자 지시로 화면·수집 계약·신규 수집에서 제외한 4종 삼겹살.
+// history/prices.csv의 과거 행은 보존하며, 표시·집계 단계에서만 걸러낸다.
+// (SKU ID는 실측값: 꽃삼겹살 14144899 · 포크밸리 05637010 · 흑돼지 09003415 · 제주 03312834)
+export const EXCLUDED_PORK_FAMILIES = [
+  { productId: 'pork-flower-600g', skuId: '14144899', label: '꽃 삼겹살', test: (name) => /꽃\s*삼겹살/.test(name) },
+  { productId: 'pork-porkvalley-100g', skuId: '05637010', label: '포크밸리 삼겹살', test: (name) => name.includes('포크밸리') && name.includes('삼겹살') },
+  { productId: 'pork-black-100g', skuId: '09003415', label: '흑돼지 삼겹살', test: (name) => (name.includes('흑돼지') || name.includes('흑삼겹살')) && name.includes('삼겹살') },
+  { productId: 'pork-jeju-100g', skuId: '03312834', label: '제주 삼겹살', test: (name) => name.includes('제주') && name.includes('삼겹살') },
+];
+
+export function isExcludedProduct(rawProductId, name) {
+  const id = String(rawProductId || '').trim();
+  return EXCLUDED_PORK_FAMILIES.some((family) => (
+    id === family.skuId || id === `legacy:${family.productId}` || family.test(String(name || ''))
+  ));
+}
+
 // The historical file used stable, shopper-facing product families while the
 // current collector stores the real SKU name.  Mapping known equivalents here
 // keeps one continuous series instead of showing two cards for the same item.
 export function productIdentity(rawProductId, name) {
-  if (name.includes('포크밸리') && name.includes('삼겹살')) return coreProduct('pork-porkvalley-100g', '포크밸리 삼겹살 (100g)', 'pork');
-  if (name.includes('제주') && name.includes('삼겹살')) return coreProduct('pork-jeju-100g', '제주 삼겹살 (100g)', 'pork');
-  if ((name.includes('흑돼지') || name.includes('흑삼겹살')) && name.includes('삼겹살')) return coreProduct('pork-black-100g', '흑돼지 삼겹살 (100g)', 'pork');
-  if (name.includes('꽃 삼겹살') || name.includes('꽃삼겹살')) return coreProduct('pork-flower-600g', '꽃 삼겹살 (600g)', 'pork');
+  if (isExcludedProduct(rawProductId, name)) return null;
   if (name.includes('삼겹살') && name.includes('1kg')) return coreProduct('pork-belly-1kg', '삼겹살 (1kg팩)', 'pork');
   if (name.includes('삼겹살')) return coreProduct('pork-belly-100g', '삼겹살 (100g)', 'pork');
 
@@ -144,6 +158,7 @@ export function parseObservations(csvText) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !name || !Number.isFinite(price) || price <= 0) continue;
 
     const identity = productIdentity(rawProductId, name);
+    if (!identity) continue;
     const sourceProductId = /^\d+$/.test(rawProductId) ? rawProductId : null;
     const key = `${date}\u0000${identity.productId}`;
     const previous = daily.get(key);

@@ -49,6 +49,9 @@ CSV_FIELDS = ("date", "product_id", "product_name", "price")
 PRICE_GUARD_MIN_RATIO = 0.35
 PRICE_GUARD_MAX_RATIO = 3.0
 FORBIDDEN_PORK = ("목심", "목살", "앞다리", "뒷다리", "냉동", "갈매기살", "항정살", "수입")
+# 2026-12-28 사용자 지시로 신규 수집에서 제외한 4종 삼겹살.
+# (14144899 꽃 삼겹살 · 05637010 포크밸리 · 09003415 지리산 흑돼지 · 03312834 제주돼지)
+EXCLUDED_PORK = ("꽃 삼겹살", "꽃삼겹살", "포크밸리", "흑돼지", "흑삼겹살", "제주")
 
 
 @dataclass(frozen=True)
@@ -124,9 +127,18 @@ def parse_weight_grams(title: str) -> int:
     return int(value * 1000) if match.group(2).lower() == "kg" else int(value)
 
 
+def is_excluded_pork(title: str) -> bool:
+    """The four samgyeopsal families removed from the board on 2026-12-28."""
+    return any(word in title for word in EXCLUDED_PORK)
+
+
 def is_target(title: str, category: str) -> bool:
     if category == "pork":
-        return "삼겹살" in title and not any(word in title for word in FORBIDDEN_PORK)
+        return (
+            "삼겹살" in title
+            and not any(word in title for word in FORBIDDEN_PORK)
+            and not is_excluded_pork(title)
+        )
     return "한우" in title and "등심" in title and ("구이용" in title or "스테이크용" in title)
 
 

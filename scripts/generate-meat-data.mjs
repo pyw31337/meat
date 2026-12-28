@@ -36,6 +36,11 @@ export function generateMeatData({ today = todayKst() } = {}) {
     observability: readJson('data/observability/latest.json', true),
     notificationStatus: readJson('history/notification_status.json', true),
     contractStatus: readJson('data/observability/collection_contract_status.json', true),
+    hotsaleLatest: readJson('data/hotsale_latest.json', true),
+    hotsalePricesCsv: existsSync(join(root, 'history', 'hotsale_prices.csv'))
+      ? readText('history/hotsale_prices.csv')
+      : null,
+    hotsaleCoupang: readJson('data/hotsale_coupang.json', true),
     today,
   });
 
@@ -53,6 +58,9 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     `[meat-data] lastDate=${meta.lastDate} today=${meta.today} age=${meta.dataAgeDays}d ` +
     `rows=${meta.rawCsvRows} (guarded ${meta.historyRows}) dates=${meta.distinctDates} ` +
     `active=${meta.latestProducts} stale=${meta.staleProducts} kamis=${meta.kamisLivestockCount} ` +
-    `dealsAtThreshold=${meta.dealsAtThreshold} signals=${data.signals.buy.length}/${data.signals.fair.length}/${data.signals.high.length}`,
+    `dealsAtThreshold=${meta.dealsAtThreshold} signals=${data.signals.buy.length}/${data.signals.fair.length}/${data.signals.high.length}` +
+    (data.hotsale
+      ? ` hotsale=${data.hotsale.meta.total}(verified ${data.hotsale.meta.verifiedCount}/pending ${data.hotsale.meta.pendingCount}, history ${data.hotsale.meta.historyDays}d)`
+      : ' hotsale=none'),
   );
 }
