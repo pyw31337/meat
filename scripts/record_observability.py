@@ -60,7 +60,7 @@ payload = {
         "kamis": {"status": "stale" if kamis_stale else ("success" if kamis_cnt else "missing"),
                   "benchmark_date": bench_latest, "age_days": bench_age_days,
                   "file_generated_at": generated_at, "file_age_hours": kamis_file_age_hours,
-                  "detail": "정기 수집 작업 없음 — data/kamis_benchmark.json 은 마지막 생성 파일 그대로" if kamis_file_age_hours and kamis_file_age_hours > 48 else "기준표 최신"},
+                  "detail": "KAMIS Open-API 인증키 미설정으로 정기 수집 미연결 — data/kamis_benchmark.json 은 마지막 생성 파일 그대로" if kamis_file_age_hours and kamis_file_age_hours > 48 else "기준표 최신"},
     },
     "counts": {"records": len(rows), "unique_records": len(keys), "kamis_retail_rows": kamis_cnt, "megamart_vs_kamis": mm_vs_kamis,
                "kamis_benchmark_rows": len(benchmarks), "kamis_latest_date": bench_latest, "kamis_age_days": bench_age_days,

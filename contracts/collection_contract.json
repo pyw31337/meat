@@ -7,7 +7,26 @@
   "projection": {
     "date": "today_kst",
     "fields": ["date", "product_id", "product_name", "price"],
-    "expected_product_count": 11,
+    "expected_product_count": 10,
+    "tracked_catalog": {
+      "required": [
+        {"product_id": "01794939", "product_name": "한우 등심 1등급 구이용 (국내산) 100g"},
+        {"product_id": "02945378", "product_name": "한우 등심 1++등급 구이용 (국내산) 100g"},
+        {"product_id": "03312834", "product_name": "제주돼지 삼겹살 (국내산) 100g"},
+        {"product_id": "05637010", "product_name": "포크밸리 돼지 삼겹살 (국내산) 100g"},
+        {"product_id": "09002746", "product_name": "한우 등심 1+등급 구이용 (국내산) 100g"},
+        {"product_id": "09003415", "product_name": "지리산 흑돼지 삼겹살 (국내산) 100g"},
+        {"product_id": "09005525", "product_name": "한우 등심 스테이크용 1+등급 100g"},
+        {"product_id": "13757212", "product_name": "한돈 냉장 삼겹살 (국내산) 100g"},
+        {"product_id": "13882167", "product_name": "한돈 냉장 삼겹살 구이용 (국내산) 1kg"},
+        {"product_id": "14144899", "product_name": "국내산 한돈 꽃 삼겹살(구이) (국내산) 600g"}
+      ],
+      "stock_dependent": [
+        {"product_id": "09002692", "product_name": "한우 등심 스테이크용 1등급 (국내산) 100g"},
+        {"product_id": "09161924", "product_name": "돼지 삼겹살 구이용 (국내산) 400g"}
+      ],
+      "note": "수집기는 메가마트 검색 결과에 노출되는 상품만 기록한다. 품절 상품은 검색에서 빠져 그날 기록이 없으므로, 늘 관측되는 10종을 required로 두고 품절로 빠질 수 있는 2종(09002692·09161924)을 stock_dependent로 둔다. 2026-12-28 10:20 KST 메가마트 상품 페이지 실측: 두 SKU 모두 soldOut=Y(품절), required 10종은 soldOut=N. expected_product_count는 required 최소 수 10이며 최대는 전체 추적 12종이다."
+    },
     "unique_key": ["date", "product_id"]
   },
   "price_guard": {
