@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import csv
 import json
+import re
 from collections import defaultdict
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
@@ -111,6 +112,43 @@ def classify_buy_signal(
     return SIGNAL_WATCH
 
 
+GRADE_RE = re.compile(r"(1\+\+|1\+|1|2|3)\s*등급")
+KAMIS_STALE_DAYS = 4
+
+
+def _grade_of(text: Any) -> str | None:
+    m = GRADE_RE.search(str(text or ""))
+    return m.group(1) if m else None
+
+
+def correct_kamis_grade_match(match: dict[str, Any], product_name: Any, unit_price: Any, benchmarks: list[dict[str, Any]]) -> dict[str, Any]:
+    if not match:
+        return match
+    product_grade = _grade_of(product_name)
+    bench_grade = _grade_of(match.get("kamis_benchmark_name"))
+    if not product_grade or not bench_grade or product_grade == bench_grade:
+        return match
+    target = re.sub(r"\([^)]*등급\)", f"({product_grade}등급)", str(match.get("kamis_benchmark_name") or ""))
+    row = next((r for r in benchmarks if r.get("product_name") == target), None)
+    if not row or not row.get("price_latest"):
+        return {}
+    corrected = dict(match)
+    corrected["kamis_benchmark_name"] = target
+    corrected["kamis_benchmark_price_per_100g"] = row["price_latest"]
+    corrected["kamis_benchmark_date"] = row.get("latest_date") or match.get("kamis_benchmark_date")
+    corrected["spread_vs_kamis_pct"] = spread_pct(unit_price, row["price_latest"]) if unit_price else None
+    corrected["grade_match_corrected"] = True
+    return corrected
+
+
+def benchmark_age_days(value: Any, today: date) -> int | None:
+    try:
+        parsed = date.fromisoformat(str(value)[:10])
+    except (TypeError, ValueError):
+        return None
+    return max(0, (today - parsed).days)
+
+
 def main() -> int:
     csv_path = ROOT / "history" / "prices.csv"
     kamis_path = ROOT / "data" / "kamis_benchmark.json"
@@ -156,8 +194,10 @@ def main() -> int:
         hist_max = max(p100_list)
 
         km = kamis_matches.get(pid) or kamis_matches.get(latest["name"]) or {}
+        km = correct_kamis_grade_match(km, latest["name"], latest["price_per_100g"], kamis.get("livestock_benchmarks") or [])
         kamis_100 = km.get("kamis_benchmark_price_per_100g")
         kamis_benchmark_date = parse_date(km.get("kamis_benchmark_date"))
+        kamis_age_days = benchmark_age_days(km.get("kamis_benchmark_date"), today)
         latest_date = parse_date(latest["date"])
         # Recompute from the current price; never trust the stored
         # diff_vs_kamis_pct, which reflects an older MegaMart price.
@@ -196,6 +236,9 @@ def main() -> int:
                 and _is_fresh(kamis_benchmark_date, latest_date)
             ),
             "spread_vs_kamis_pct": spread_vs_kamis_pct,
+            "kamis_benchmark_age_days": kamis_age_days,
+            "kamis_benchmark_stale_by_age": kamis_age_days is not None and kamis_age_days > KAMIS_STALE_DAYS,
+            "kamis_grade_match_corrected": bool(km.get("grade_match_corrected")),
             "signal_as_of": latest["date"],
             "signal_stale": not _is_fresh(latest_date, today),
             "buy_signal": signal,
