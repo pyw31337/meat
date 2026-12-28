@@ -50,7 +50,10 @@ test('hotsale data is merged with unit prices, coupang comparison and price hist
   assert.ok(pork.coupang);
   assert.equal(pork.coupang.unitPrice, 2700);
   assert.equal(pork.vsCoupangPct, -26.1);
-  assert.ok(pork.series.some(([date, price]) => date === end && price === 1996));
+  // The hotsale series comes from hotsale_prices.csv, which is collected on its own
+  // schedule and can lag behind the daily meat prices.csv, so use the hotsale history date.
+  const hotsaleEnd = hotsalePricesCsv.trim().split('\n').slice(1).map((line) => line.split(',')[0]).sort().at(-1);
+  assert.ok(pork.series.some(([date, price]) => date === hotsaleEnd && price === 1996));
 
   // Every verified comparison carries its source URL; every other item has no invented price.
   for (const product of products) {

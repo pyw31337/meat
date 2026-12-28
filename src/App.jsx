@@ -691,9 +691,14 @@ function HomePage({
               <p className="eyebrow">05 · KAMIS 전국 소매</p>
               <h2 id="kamisTitle">KAMIS 전국 소매 시세 {META.kamisLivestockCount}종</h2>
               <p className="sub">
-                aT KAMIS 축산물 소매가 · 기준일 {dateDotFull(META.kamisLivestockDate)} · 전일 대비 포함.
+                aT KAMIS 축산물 소매가 · 기준일 {dateDotFull(META.kamisLivestockDate)}{META.kamisAgeDays > 4 ? ` (${META.kamisAgeDays}일 전 ⚠노후)` : ''} · 전일 대비 포함.
                 막대는 {META.kamisLivestockCount}종 전체 최댓값({D.kamisLivestock[0]?.product_name} {num(D.kamisLivestock[0]?.price_latest)}원) 기준.
               </p>
+              {META.kamisAgeDays > 4 && (
+                <p className="age-warning" role="note">
+                  ⚠ KAMIS 기준일이 {META.kamisAgeDays}일 전입니다 — 지금 시세와 다를 수 있습니다.
+                </p>
+              )}
             </div>
             <div className="sec-tools">
               <div className="seg" id="kamisSeg" role="group" aria-label="KAMIS 분류">
@@ -1157,7 +1162,7 @@ export default function App() {
         </nav>
         <p className="drawer-note">
           메가마트 공개 판매가 {dateDot(META.firstDate)} ~ {dateDot(META.lastDate)} ({num(META.rawCsvRows)}행)<br />
-          KAMIS 전국 소매 {dateDot(META.kamisLivestockDate)} · {dataAgeDays === 0 ? '오늘 수집' : `마지막 수집 후 ${dataAgeDays}일 경과`}
+          KAMIS 전국 소매 {dateDot(META.kamisLivestockDate)} · {META.kamisAgeDays === 0 ? '오늘 기준' : `${META.kamisAgeDays}일 전 기준${META.kamisAgeDays > 4 ? ' · ⚠ 노후 주의' : ''}`}
         </p>
       </aside>
 
