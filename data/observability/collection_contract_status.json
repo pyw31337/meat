@@ -3,7 +3,7 @@
   "contract": "meat-collection-contract",
   "mode": "shadow",
   "blocking": false,
-  "checked_at": "2026-12-28T14:51:06.160270+09:00",
+  "checked_at": "2026-12-28T19:30:50.550853+09:00",
   "date": "2026-12-28",
   "timezone": "Asia/Seoul",
   "source": "history/prices.csv",
