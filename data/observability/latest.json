@@ -1,26 +1,26 @@
 {
   "schema": "lets_observability_v1",
-  "run_id": "meat-20261228T103050Z",
-  "observed_at": "2026-12-28T10:30:50.619052+00:00",
+  "run_id": "meat-20261228T173238Z",
+  "observed_at": "2026-12-28T17:32:38.101361+00:00",
   "service_id": "meat",
   "source": "megamart + kamis.or.kr",
   "stages": {
     "collect": {
       "status": "success",
-      "ok": 1168,
+      "ok": 1178,
       "external_fetched": 146,
-      "ledger_verified": 1022,
+      "ledger_verified": 1032,
       "artifact": true
     },
     "analyze": {
       "status": "success",
       "ok": 11,
-      "detail": "메가마트 1022건 × KAMIS 기준 146행 교차 11건"
+      "detail": "메가마트 1032건 × KAMIS 기준 146행 교차 11건"
     },
     "quality": {
       "status": "attention",
       "quality_issue_count": 1,
-      "detail": "KAMIS 기준일 2026-12-02(26.8일 전)"
+      "detail": "KAMIS 기준일 2026-12-02(27.1일 전)"
     },
     "publish": {
       "status": "success",
@@ -29,25 +29,25 @@
     "kamis": {
       "status": "stale",
       "benchmark_date": "2026-12-02",
-      "age_days": 26.8,
+      "age_days": 27.1,
       "file_generated_at": "2026-12-03T10:02:10.048684+09:00",
-      "file_age_hours": 609.5,
+      "file_age_hours": 616.5,
       "detail": "KAMIS Open-API 인증키 미설정으로 정기 수집 미연결 — data/kamis_benchmark.json 은 마지막 생성 파일 그대로"
     }
   },
   "counts": {
-    "records": 1022,
-    "unique_records": 1022,
+    "records": 1032,
+    "unique_records": 1032,
     "kamis_retail_rows": 146,
     "megamart_vs_kamis": 11,
     "kamis_benchmark_rows": 68,
     "kamis_latest_date": "2026-12-02",
-    "kamis_age_days": 26.8,
+    "kamis_age_days": 27.1,
     "increment": 10,
-    "increment_date": "2026-12-28"
+    "increment_date": "2026-12-29"
   },
   "artifacts": {
-    "history": "0b75b23002382a0181f3061efb2df74790f0b933a10d4e097dba262f3f76b25a",
+    "history": "a53a71756a24287297b500dc8b389a5f18a88f962ffb18ae07285a92c5d0009d",
     "kamis": "2d270ca42b84a9040bbeee12b62329ea535024473d1c6677765cbacbfa54bd2a"
   },
   "note": "Persisted MegaMart price history cross-validated against aT KAMIS retail benchmark (KAMIS 기준일과 경과일을 함께 기록)."
