@@ -91,7 +91,7 @@ const KAMIS_NOTES = (() => {
   const maxRow = beef.reduce((a, b) => (b.price_latest > a.price_latest ? b : a), beef[0]);
   const minRow = beef.reduce((a, b) => (b.price_latest < a.price_latest ? b : a), beef[0]);
   return {
-    beef: `소고기 ${beef.length}종 = 안심·등심·설도·양지·갈비 × 1++ / 1+ / 1등급. 최고가는 ${maxRow.product_name.replace('소/', '')} ${num(maxRow.price_latest)}원, 최저가는 ${minRow.product_name.replace('소/', '')} ${num(minRow.price_latest)}원입니다.`,
+    beef: `소고기 ${beef.length}종 = 안심·등심·설도·양지·갈비 × 1++ / 1+ / 1등급. 최고가는 ${maxRow.product_name.replace('소/', '')} ${num(maxRow.price_latest)}원, 최저가는 ${minRow.product_name.replace('소/', '')} ${num(minRow.price_latest)}원입니다. (100g, ${dateDot(META.kamisLivestockDate)} 기준)`,
     pork: `돼지고기 ${KAMIS_GROUPS.pork.length}종: ${KAMIS_GROUPS.pork.map((row) => `${row.product_name.replace('돼지/', '')} ${num(row.price_latest)}원`).join(' · ')} (100g, ${dateDot(META.kamisLivestockDate)}).`,
     other: '수입 소고기 갈비·갈비살(미국·호주), 수입 돼지고기 삼겹살, 닭 육계(kg), 계란(10·30구), 우유. 원문 단위가 kg·구인 항목은 그대로 표기했습니다.',
   };
@@ -210,14 +210,14 @@ function HomePage({
             <p className="eyebrow"><span>Letsmeat Research Board</span><span>· {dateDotFull(META.lastDate)} 기준</span></p>
             <h1>오늘의 고기 단가 —<br />마트 최저가 리서치</h1>
             <p className="mh-sub">
-              메가마트 실측 {activeCount}개 상품 × aT KAMIS 전국 소매 {META.kamisLivestockCount}개 부위.
+              메가마트 실측 {activeCount}개 상품 × aT KAMIS 전국 소매 {META.kamisLivestockCount}개 부위({dateDotFull(META.kamisLivestockDate)} 기준).
               같은 등급·같은 부위를 100g 단가로 맞춰 놓고 비교했습니다.
             </p>
           </div>
           <div className="mh-stats">
             <div><small>수집 마트</small><b>메가마트 <i>1곳</i></b></div>
             <div><small>관측 상품</small><b>{activeCount}개 <i>계열</i></b></div>
-            <div><small>KAMIS 부위</small><b>{META.kamisLivestockCount}종</b></div>
+            <div><small>KAMIS 부위</small><b>{META.kamisLivestockCount}종 <i>{dateShort(META.kamisLivestockDate)} 기준</i></b></div>
             <div><small>마지막 수집</small><b>{dateShort(META.lastDate)} <i>{ageText(dataAgeDays)}</i></b></div>
           </div>
         </div>
@@ -283,7 +283,7 @@ function HomePage({
                     </div>
                     <div className="lc-meta">
                       <span>30일 평균 {won(product.avg30)} ({pct(product.vs30Pct)})</span>
-                      <span>KAMIS {product.kamisName} {won(product.kamisPrice)}</span>
+                      <span>KAMIS {product.kamisName} {won(product.kamisPrice)} ({dateShort(product.kamisDate)} 기준)</span>
                     </div>
                     <div className={`lc-rel${above ? ' above' : ''}`}>
                       <i style={{ width: `${ratio.toFixed(1)}%` }} />
@@ -586,7 +586,8 @@ function HomePage({
             <div>
               <h2 id="ctaTitle">목표가 아래로 내려오면 알려드립니다.</h2>
               <p>
-                내 알림·찜 전용 마이페이지에서 찜한 상품의 목표가·최근 본 상품·알림 기록을 한 화면에 봅니다. {ctaStatusText}
+                내 알림·찜 전용 마이페이지에서 찜한 상품의 목표가·최근 본 상품·알림 기록을 한 화면에 봅니다. {ctaStatusText}{' '}
+                알림 스위치는 처음에 꺼져 있으며, 켠 뒤 ‘알림 설정 저장’을 누르면 이 기기에 저장됩니다.
               </p>
             </div>
             <div className="cbtns">
@@ -711,7 +712,7 @@ export default function App() {
   const [favs, setFavs] = useStoredState('meat-favorites', []);
   const [targets, setTargets] = useStoredState('meat-targets', {});
   const [recent, setRecent] = useStoredState('meat-recent', []);
-  const [alertToggles, setAlertToggles] = useStoredState('meat-alert-toggles', { pork: true, beef: true });
+  const [alertToggles, setAlertToggles] = useStoredState('meat-alert-toggles', { pork: false, beef: false });
 
   const todayIso = useMemo(() => todayKstIso(), []);
   const dataAgeDays = Math.max(0, diffDays(todayIso, META.lastDate));
@@ -728,8 +729,8 @@ export default function App() {
     return out;
   }, [targets]);
   const safeToggles = useMemo(() => ({
-    pork: alertToggles?.pork !== false,
-    beef: alertToggles?.beef !== false,
+    pork: alertToggles?.pork === true,
+    beef: alertToggles?.beef === true,
   }), [alertToggles]);
 
   const showToast = useCallback((message) => {
@@ -986,7 +987,7 @@ export default function App() {
           <a href="#deals" onClick={() => setDrawerOpen(false)}>마트 특가 <span>최저가 순위 {activeCount}</span></a>
           <a href="#flow" onClick={() => setDrawerOpen(false)}>가격 흐름 <span>{META.distinctDates}일</span></a>
           <a href="#parts" onClick={() => setDrawerOpen(false)}>부위별 비교 <span>KAMIS {META.kamisLivestockCount}종</span></a>
-          <a href="#mypage" onClick={() => setDrawerOpen(false)}>내 알림·찜 <span>목표가 {badgeCount}</span></a>
+          <a href="#mypage" onClick={() => setDrawerOpen(false)}>내 알림·찜 <span>목표가 {badgeCount}개</span></a>
         </nav>
         <p className="drawer-note">
           메가마트 공개 판매가 {dateDot(META.firstDate)} ~ {dateDot(META.lastDate)} ({num(META.rawCsvRows)}행)<br />

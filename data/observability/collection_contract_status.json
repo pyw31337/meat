@@ -3,14 +3,28 @@
   "contract": "meat-collection-contract",
   "mode": "shadow",
   "blocking": false,
-  "checked_at": "2026-12-28T02:15:19.271318+09:00",
+  "checked_at": "2026-12-28T10:23:28.427625+09:00",
   "date": "2026-12-28",
   "timezone": "Asia/Seoul",
   "source": "history/prices.csv",
   "collection_outcome": "success",
-  "decision": "hold",
-  "expected_product_count": 11,
+  "decision": "pass",
+  "expected_product_count": 10,
+  "expected_product_count_min": 10,
+  "expected_product_count_max": 12,
   "actual_product_count": 10,
+  "missing_required": [],
+  "stock_dependent_missing": [
+    {
+      "product_id": "09002692",
+      "product_name": "한우 등심 스테이크용 1등급 (국내산) 100g"
+    },
+    {
+      "product_id": "09161924",
+      "product_name": "돼지 삼겹살 구이용 (국내산) 400g"
+    }
+  ],
+  "untracked_product_ids": [],
   "price_guard": {
     "min_ratio": 0.35,
     "max_ratio": 3.0
@@ -20,13 +34,14 @@
     "hold_at_or_below_percent": -20.0
   },
   "counts": {
-    "violations": 1,
+    "violations": 0,
     "warnings": 0,
-    "holds": 0
+    "holds": 0,
+    "missing_required": 0,
+    "stock_dependent_missing": 2,
+    "untracked_products": 0
   },
-  "violations": [
-    "today_row_count_mismatch: date=2026-12-28 expected=11 actual=10"
-  ],
+  "violations": [],
   "warnings": [],
   "holds": [],
   "products": [

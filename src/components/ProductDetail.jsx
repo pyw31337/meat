@@ -66,7 +66,7 @@ export default function ProductDetail({
           <div className="detail-rows">
             <div>
               <span>KAMIS 같은 등급</span>
-              <b>{product.kamisName} {won(product.kamisPrice)} ({pct(product.vsKamisPct)})</b>
+              <b>{product.kamisName} {won(product.kamisPrice)} ({pct(product.vsKamisPct)}) · {dateShort(product.kamisDate)} 기준</b>
             </div>
             <div>
               <span>30일 평균</span>

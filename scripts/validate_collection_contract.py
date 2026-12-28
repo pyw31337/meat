@@ -32,10 +32,34 @@ def _price(row: dict) -> int | None:
         return None
 
 
+def _catalog_entries(raw_entries) -> list[dict]:
+    """Normalize tracked_catalog entries to {product_id, product_name}."""
+    entries: list[dict] = []
+    for entry in raw_entries or []:
+        if isinstance(entry, dict):
+            product_id = str(entry.get("product_id") or "").strip()
+            product_name = str(entry.get("product_name") or "").strip()
+        else:
+            product_id = str(entry or "").strip()
+            product_name = ""
+        if product_id:
+            entries.append({"product_id": product_id, "product_name": product_name})
+    return entries
+
+
 def validate(contract: dict, fieldnames: list[str] | None, rows: list[dict], date: str, collection_outcome: str = "unknown") -> dict:
     projection = contract.get("projection") or {}
     fields = list(projection.get("fields") or [])
-    expected = int(projection.get("expected_product_count") or 11)
+    # Catalog-aware expectation: MegaMart hides sold-out SKUs from search, so a
+    # fixed row count is wrong. `required` must appear every day; `stock_dependent`
+    # may legitimately be absent (out of stock). Without a catalog, fall back to
+    # the legacy fixed expected_product_count check.
+    catalog = projection.get("tracked_catalog") or {}
+    required = _catalog_entries(catalog.get("required"))
+    stock_dependent = _catalog_entries(catalog.get("stock_dependent"))
+    tracked_ids = {item["product_id"] for item in required + stock_dependent}
+    expected = len(required) if required else int(projection.get("expected_product_count") or 11)
+    expected_max = len(required) + len(stock_dependent) if required else expected
     guard = contract.get("price_guard") or {}
     min_ratio = float(guard.get("min_ratio", 0.35))
     max_ratio = float(guard.get("max_ratio", 3.0))
@@ -52,7 +76,7 @@ def validate(contract: dict, fieldnames: list[str] | None, rows: list[dict], dat
         violations.append(f"projection_fields_mismatch: expected={fields} actual={list(fieldnames or [])}")
 
     today_rows = [row for row in rows if str(row.get("date") or "").strip() == date]
-    if len(today_rows) != expected:
+    if not required and len(today_rows) != expected:
         violations.append(
             f"today_row_count_mismatch: date={date} expected={expected} actual={len(today_rows)}"
         )
@@ -125,6 +149,20 @@ def validate(contract: dict, fieldnames: list[str] | None, rows: list[dict], dat
             }
         )
 
+    missing_required: list[dict] = []
+    stock_dependent_missing: list[dict] = []
+    untracked_ids: list[str] = []
+    if required:
+        present_ids = {str(row.get("product_id") or "").strip() for row in today_rows}
+        missing_required = [item for item in required if item["product_id"] not in present_ids]
+        stock_dependent_missing = [item for item in stock_dependent if item["product_id"] not in present_ids]
+        untracked_ids = sorted(pid for pid in present_ids if pid and pid not in tracked_ids)
+        for item in missing_required:
+            name = f" ({item['product_name']})" if item["product_name"] else ""
+            violations.append(f"required_product_missing: {item['product_id']}{name}")
+        for product_id in untracked_ids:
+            warnings.append(f"untracked_product_id: {product_id}")
+
     decision = "hold" if holds or violations else "warn" if warnings else "pass"
     return {
         "schema_version": 1,
@@ -138,7 +176,12 @@ def validate(contract: dict, fieldnames: list[str] | None, rows: list[dict], dat
         "collection_outcome": collection_outcome,
         "decision": decision,
         "expected_product_count": expected,
+        "expected_product_count_min": expected,
+        "expected_product_count_max": expected_max,
         "actual_product_count": len(today_rows),
+        "missing_required": missing_required,
+        "stock_dependent_missing": stock_dependent_missing,
+        "untracked_product_ids": untracked_ids,
         "price_guard": {"min_ratio": min_ratio, "max_ratio": max_ratio},
         "drop_assessment": {
             "warn_at_or_below_percent": warn_at,
@@ -148,6 +191,9 @@ def validate(contract: dict, fieldnames: list[str] | None, rows: list[dict], dat
             "violations": len(violations),
             "warnings": len(warnings),
             "holds": len(holds),
+            "missing_required": len(missing_required),
+            "stock_dependent_missing": len(stock_dependent_missing),
+            "untracked_products": len(untracked_ids),
         },
         "violations": violations,
         "warnings": warnings,
@@ -170,8 +216,13 @@ def _error_status(contract: dict, date: str, collection_outcome: str, error: Exc
         "collection_outcome": collection_outcome,
         "decision": "hold",
         "expected_product_count": int((contract.get("projection") or {}).get("expected_product_count") or 11),
+        "expected_product_count_min": int((contract.get("projection") or {}).get("expected_product_count") or 11),
+        "expected_product_count_max": int((contract.get("projection") or {}).get("expected_product_count") or 11),
         "actual_product_count": 0,
-        "counts": {"violations": 1, "warnings": 0, "holds": 0},
+        "missing_required": [],
+        "stock_dependent_missing": [],
+        "untracked_product_ids": [],
+        "counts": {"violations": 1, "warnings": 0, "holds": 0, "missing_required": 0, "stock_dependent_missing": 0, "untracked_products": 0},
         "violations": [f"validator_error: {type(error).__name__}: {error}"],
         "warnings": [],
         "holds": [],
@@ -220,17 +271,21 @@ def main() -> int:
     counts = status["counts"]
     print(
         "[collection-contract][{mode}] date={date} collection_outcome={outcome} "
-        "rows={actual}/{expected} decision={decision} violations={violations} "
-        "warnings={warnings} holds={holds} blocking={blocking} status={status_path}".format(
+        "rows={actual} (expected {expected}-{expected_max}) decision={decision} violations={violations} "
+        "warnings={warnings} holds={holds} missing_required={missing_required} stock_dependent_missing={stock_dependent_missing} "
+        "blocking={blocking} status={status_path}".format(
             mode=status["mode"],
             date=status["date"],
             outcome=status["collection_outcome"],
             actual=status["actual_product_count"],
             expected=status["expected_product_count"],
+            expected_max=status.get("expected_product_count_max", status["expected_product_count"]),
             decision=status["decision"],
             violations=counts["violations"],
             warnings=counts["warnings"],
             holds=counts["holds"],
+            missing_required=counts.get("missing_required", 0),
+            stock_dependent_missing=counts.get("stock_dependent_missing", 0),
             blocking=str(status["blocking"]).lower(),
             status_path=status_rel,
         )

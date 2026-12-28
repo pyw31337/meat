@@ -3,6 +3,7 @@ import { PUSH_CONFIG } from './pushConfig.js';
 import {
   ageText,
   catLabel,
+  dateDot,
   dateDotFull,
   dateFull,
   dateShort,
@@ -24,7 +25,7 @@ function vapidKeyBytes(key) {
   return output;
 }
 
-const CHANNEL_LABEL = { ntfy: 'ntfy', email: '메일', web_push: '앱 푸시', push: '앱 푸시' };
+const CHANNEL_LABEL = { ntfy: '모바일 알림', email: '메일', web_push: '앱 푸시', push: '앱 푸시' };
 const NOTIFY_STATUS_LABEL = {
   not_eligible: '조건 충족 상품 없음',
   eligible: '발송 대상 있음',
@@ -32,7 +33,15 @@ const NOTIFY_STATUS_LABEL = {
   failed: '알림 발송 실패',
   skipped: '발송 생략',
 };
-const STAGE_LABEL = { collect: '수집', analyze: '분석', quality: '품질', publish: '배포', kamis: 'KAMIS' };
+const STAGE_LABEL = { collect: '가격 수집', analyze: '가격 비교', quality: '데이터 점검', publish: '사이트 배포', kamis: 'KAMIS 기준표' };
+const STAGE_STATUS_LABEL = {
+  success: '정상',
+  attention: '확인 필요',
+  stale: '기준일 오래됨',
+  missing: '없음',
+  not_started: '대기',
+  failed: '실패',
+};
 
 function WishRow({ product, target, onToggleFav, onSaveTarget, openDetail }) {
   const [draft, setDraft] = useState(target ? String(target) : '');
@@ -144,13 +153,13 @@ export default function MyPage({
     { key: 'beef', label: '한우', threshold: meta.thresholds.beef },
   ], [meta.thresholds]);
 
-  const enabledGlobal = defaults.filter((def) => alertToggles?.[def.key] !== false).length;
+  const enabledGlobal = defaults.filter((def) => alertToggles?.[def.key] === true).length;
   const enabledAlertCount = enabledGlobal + customEntries.length;
 
   const reachedList = useMemo(() => {
     const map = new Map();
     defaults.forEach((def) => {
-      if (alertToggles?.[def.key] === false) return;
+      if (alertToggles?.[def.key] !== true) return;
       active
         .filter((product) => product.category === def.key && product.latest <= def.threshold)
         .forEach((product) => map.set(product.productId, product));
@@ -186,10 +195,61 @@ export default function MyPage({
   const stages = obs?.stages || {};
   const contract = meta.contractStatus;
   const priceGuard = contract?.price_guard || { min_ratio: 0.35, max_ratio: 3.0 };
+  const kamisStale = Number.isFinite(meta.kamisAgeDays) && meta.kamisAgeDays > 4;
+  const missingRequired = Array.isArray(contract?.missing_required) ? contract.missing_required : [];
+  const missingStock = Array.isArray(contract?.stock_dependent_missing) ? contract.stock_dependent_missing : [];
+  const untrackedIds = Array.isArray(contract?.untracked_product_ids) ? contract.untracked_product_ids : [];
+  const itemName = (item) => item.product_name || item.product_id;
+  const collectionOk = !contract?.collection_outcome || contract.collection_outcome === 'success';
+  const contractDateOk = Boolean(contract) && (!meta.lastDate || contract.date === meta.lastDate);
+  let checkStatus = null;
+  if (contract && contractDateOk) {
+    if (!collectionOk) {
+      checkStatus = { tone: 'warn', title: '오늘 가격 수집이 끝나지 않았습니다', detail: '가격이 일부만 들어왔을 수 있어 오늘 기록은 아직 확정되지 않았습니다.' };
+    } else if (missingRequired.length) {
+      checkStatus = { tone: 'bad', title: `늘 관측하는 상품 ${missingRequired.length}개가 오늘 빠졌습니다`, detail: `빠진 상품: ${missingRequired.map(itemName).join(', ')}` };
+    } else if (contract.decision === 'hold') {
+      checkStatus = { tone: 'bad', title: '오늘 수집 점검이 필요합니다', detail: '평소와 크게 다른 가격이 감지되었거나 가격 기록에 문제가 있습니다.' };
+    } else if (contract.decision === 'warn') {
+      checkStatus = {
+        tone: 'warn',
+        title: '확인할 항목이 있습니다',
+        detail: untrackedIds.length ? `처음 보는 상품 ${untrackedIds.length}개가 포함됐습니다.` : '가격 변동 폭이 커서 한 번 더 확인할 항목이 있습니다.',
+      };
+    } else {
+      const requiredCount = contract.expected_product_count_min ?? contract.expected_product_count ?? meta.latestProducts;
+      checkStatus = { tone: 'ok', title: '오늘 가격 수집 정상', detail: `늘 관측하는 상품 ${requiredCount}개를 모두 수집했습니다.` };
+    }
+  }
+  const stockMissingText = missingStock.length
+    ? `품절 등으로 오늘 집계에서 빠진 상품 ${missingStock.length}개 — ${missingStock.map(itemName).join(', ')}`
+    : null;
+  const stageRows = ['collect', 'analyze', 'quality', 'publish', 'kamis']
+    .filter((key) => stages[key])
+    .map((key) => {
+      const stage = stages[key] || {};
+      let detail = '';
+      if (key === 'collect' && stage.ledger_verified !== undefined) detail = `가격 기록 ${num(stage.ledger_verified)}건 확인`;
+      else if (key === 'analyze' && stage.ok !== undefined && stage.ok !== null) detail = `비교 상품 ${num(stage.ok)}개`;
+      else if (key === 'quality' && kamisStale) detail = `KAMIS 기준일이 ${meta.kamisAgeDays}일 지났습니다`;
+      else if (key === 'kamis' && meta.kamisLivestockDate) detail = `기준일 ${dateDot(meta.kamisLivestockDate)} · ${meta.kamisAgeDays}일 전`;
+      return {
+        key,
+        status: stage.status || '',
+        label: STAGE_LABEL[key] || key,
+        statusLabel: STAGE_STATUS_LABEL[stage.status] || '확인 중',
+        detail,
+      };
+    });
   const config = PUSH_CONFIG || {};
   const hasPushServer = Boolean(config.subscribeUrl && config.vapidPublicKey);
 
   const enableNotifications = async () => {
+    if (enabledAlertCount === 0) {
+      setPushMsg('먼저 목표가 알림 기준을 하나 이상 켜 주세요. 기준이 모두 꺼져 있으면 보낼 알림이 없습니다.');
+      setPushTone('error');
+      return;
+    }
     if (!('Notification' in window) || !('serviceWorker' in navigator)) {
       setPushMsg('이 브라우저에서는 웹 알림을 지원하지 않습니다. 최신 Safari, Chrome, 삼성 인터넷 또는 Whale에서 다시 시도해 주세요.');
       setPushTone('error');
@@ -213,8 +273,8 @@ export default function MyPage({
         porkAtOrBelow: meta.thresholds.pork,
         beefAtOrBelow: meta.thresholds.beef,
         enabled: {
-          pork: alertToggles?.pork !== false,
-          beef: alertToggles?.beef !== false,
+          pork: alertToggles?.pork === true,
+          beef: alertToggles?.beef === true,
         },
         targets: validTargets,
       };
@@ -280,7 +340,7 @@ export default function MyPage({
         </div>
         <div className="mh-stats">
           <div><small>찜한 상품</small><b>{favIds.length}개</b></div>
-          <div><small>목표가 알림</small><b>{enabledAlertCount}개 <i>켜짐</i></b></div>
+          <div><small>목표가 알림</small><b>{enabledAlertCount}개 <i className={enabledAlertCount ? '' : 'is-off'}>{enabledAlertCount ? '켜짐' : '꺼짐'}</i></b></div>
           <div><small>목표 도달</small><b>{reachedList.length}개 <i>상품</i></b></div>
           <div><small>최근 본 상품</small><b>{recentIds.length}개</b></div>
         </div>
@@ -293,7 +353,7 @@ export default function MyPage({
               <div>
                 <p className="panel-kicker">01 · 목표가 알림</p>
                 <h2 id="goal-title">목표가 아래로 오면 알려드립니다</h2>
-                <p>알림 기준은 100g 단가입니다 · 최신 수집 {dateShort(meta.lastDate)} 기준</p>
+                <p>알림 기준은 100g 단가입니다 · 최신 수집 {dateShort(meta.lastDate)} 기준 · 처음에는 모두 꺼져 있습니다</p>
               </div>
             </div>
 
@@ -303,7 +363,7 @@ export default function MyPage({
                 .sort((a, b) => a.latest - b.latest)[0];
               const reached = Boolean(cheapest) && cheapest.latest <= def.threshold;
               const diff = cheapest ? cheapest.latest - def.threshold : 0;
-              const on = alertToggles?.[def.key] !== false;
+              const on = alertToggles?.[def.key] === true;
               return (
                 <div className={`goal-row${on ? '' : ' is-off'}`} data-cat={def.key} key={def.key}>
                   <button
@@ -478,7 +538,7 @@ export default function MyPage({
               <div className="status-row"><span>수집 마트</span><b>메가마트 1곳</b></div>
               <div className="status-row">
                 <span>관측 계열</span>
-                <b>{meta.latestProducts}개 (전체 {meta.productFamilies}개 · 관측 중단 {meta.staleProducts}개)</b>
+                <b>{meta.latestProducts}개 (전체 {meta.productFamilies}개 · 기록 끊김 {meta.staleProducts}개)</b>
               </div>
               <div className="status-row">
                 <span>가격 기록</span>
@@ -486,39 +546,66 @@ export default function MyPage({
               </div>
               <div className="status-row">
                 <span>KAMIS 기준일</span>
-                <b>{dateDotFull(meta.kamisLivestockDate)} · {meta.kamisAgeDays}일 경과</b>
+                <b>{dateDotFull(meta.kamisLivestockDate)} · {meta.kamisAgeDays === 0 ? '오늘' : `${meta.kamisAgeDays}일 전`}</b>
               </div>
               <div className="status-row">
-                <span>가격 가드</span>
-                <b>중앙값의 {priceGuard.min_ratio}× ~ {priceGuard.max_ratio}× 밖은 제외</b>
+                <span>이상 가격 거르기</span>
+                <b>평소 가격의 {priceGuard.min_ratio}~{priceGuard.max_ratio}배 밖은 제외</b>
               </div>
-              {contract && (
-                <div className="status-row">
-                  <span>수집 계약 (shadow)</span>
-                  <b>
-                    {contract.decision || contract.collection_outcome}
-                    {contract.violations?.length ? ` · 위반 ${contract.violations.length}건` : ''}
-                  </b>
-                </div>
-              )}
             </div>
-            {contract?.violations?.length > 0 && (
-              <p className="sig-note" style={{ marginTop: 6 }}>{contract.violations.join(' / ')}</p>
+            {checkStatus && (
+              <div className={`check-box ${checkStatus.tone}`} role="status">
+                <i aria-hidden="true" />
+                <div>
+                  <b>{checkStatus.title}</b>
+                  <small>{checkStatus.detail}</small>
+                </div>
+              </div>
             )}
-            {Object.keys(stages).length > 0 && (
+            {stockMissingText && <p className="sig-note">{stockMissingText}</p>}
+            {kamisStale && (
+              <p className="sig-note">
+                KAMIS 전국 소매 시세는 기준일이 {meta.kamisAgeDays}일 지나 지금 시세와 다를 수 있습니다.
+              </p>
+            )}
+            {stageRows.length > 0 && (
               <ul className="stage-list" aria-label="수집 단계 상태">
-                {['collect', 'analyze', 'quality', 'publish', 'kamis'].filter((key) => stages[key]).map((key) => {
-                  const stage = stages[key];
-                  const detail = stage.detail || (stage.ok !== undefined ? `ok ${num(stage.ok)}` : '');
-                  return (
-                    <li key={key}>
-                      <i className={`stage-dot ${stage.status || ''}`} />
-                      <b>{STAGE_LABEL[key] || key}</b>
-                      <span>{stage.status}{detail ? ` · ${detail}` : ''}</span>
-                    </li>
-                  );
-                })}
+                {stageRows.map((row) => (
+                  <li key={row.key}>
+                    <i className={`stage-dot ${row.status}`} />
+                    <b>{row.label}</b>
+                    <span>{row.statusLabel}{row.detail ? ` · ${row.detail}` : ''}</span>
+                  </li>
+                ))}
               </ul>
+            )}
+            {(contract || Object.keys(stages).length > 0) && (
+              <details className="tech-details">
+                <summary>기술 상세 (관리용)</summary>
+                <div className="tech-rows">
+                  {contract && (
+                    <div><span>수집 점검</span><b>{contract.decision || '-'} · {contract.collection_outcome || '-'}</b></div>
+                  )}
+                  {contract && contract.actual_product_count !== null && contract.actual_product_count !== undefined && (
+                    <div><span>상품 수</span><b>기준 {contract.expected_product_count_min ?? '-'}~{contract.expected_product_count_max ?? '-'} · 실제 {contract.actual_product_count}</b></div>
+                  )}
+                  {contract?.checked_at && (
+                    <div><span>점검 시각</span><b>{formatDateTimeKst(contract.checked_at)}</b></div>
+                  )}
+                  {contract?.violations?.length > 0 && (
+                    <div><span>위반 항목</span><b>{contract.violations.join(' / ')}</b></div>
+                  )}
+                  {contract?.warnings?.length > 0 && (
+                    <div><span>경고 항목</span><b>{contract.warnings.join(' / ')}</b></div>
+                  )}
+                  {contract?.holds?.length > 0 && (
+                    <div><span>보류 항목</span><b>{contract.holds.join(' / ')}</b></div>
+                  )}
+                  {Object.entries(stages).filter(([, stage]) => stage && stage.status).map(([key, stage]) => (
+                    <div key={key}><span>stage.{key}</span><b>{stage.status}{stage.detail ? ` · ${stage.detail}` : ''}</b></div>
+                  ))}
+                </div>
+              </details>
             )}
           </section>
 
@@ -527,7 +614,7 @@ export default function MyPage({
               <div>
                 <p className="panel-kicker">05 · 알림 기록</p>
                 <h2 id="log-title">최근 알림 발송 상태</h2>
-                <p>수집기가 history/notification_status.json에 남긴 가장 최근 기록입니다.</p>
+                <p>가격 수집기가 남긴 가장 최근 알림 발송 기록입니다.</p>
               </div>
             </div>
             {ns ? (
@@ -573,7 +660,7 @@ export default function MyPage({
             <div className="account-note">
               <b>비로그인 · 이 기기에만 저장</b>
               현재 로그인하지 않아도 찜 {favIds.length}개 · 목표가 {customEntries.length}개 · 최근 본 {recentIds.length}개 ·
-              알림 스위치 {enabledGlobal}개가 이 브라우저의 localStorage에만 저장됩니다. 다른 기기와 동기화되지 않으며,
+              알림 스위치 {enabledGlobal}개가 이 브라우저에만 저장됩니다. 다른 기기와 동기화되지 않으며,
               계정 정보나 가짜 개인 데이터는 표시하지 않습니다.
             </div>
           </section>
