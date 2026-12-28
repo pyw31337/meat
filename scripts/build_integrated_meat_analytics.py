@@ -112,6 +112,19 @@ def classify_buy_signal(
     return SIGNAL_WATCH
 
 
+# 2026-12-28 사용자 지시로 보드에서 제외한 4종 삼겹살 (과거 CSV 행은 보존).
+EXCLUDED_PORK_IDS = {"14144899", "05637010", "09003415", "03312834"}
+EXCLUDED_PORK_WORDS = ("꽃 삼겹살", "꽃삼겹살", "포크밸리", "흑돼지", "흑삼겹살")
+
+
+def is_excluded_pork_row(product_id: str, name: str) -> bool:
+    if str(product_id).strip() in EXCLUDED_PORK_IDS:
+        return True
+    if any(word in name for word in EXCLUDED_PORK_WORDS) and "삼겹살" in name:
+        return True
+    return "제주" in name and "삼겹살" in name
+
+
 GRADE_RE = re.compile(r"(1\+\+|1\+|1|2|3)\s*등급")
 KAMIS_STALE_DAYS = 4
 
@@ -167,8 +180,11 @@ def main() -> int:
         if p100 <= 0:
             continue
         name = str(row.get("product_name") or row.get("name") or "")
+        product_id = str(row.get("product_id") or name)
+        if is_excluded_pork_row(product_id, name):
+            continue
         cat = "한우" if "한우" in name else ("한돈·돼지" if ("삼겹" in name or "돼지" in name or "한돈" in name) else "기타축산")
-        by_pid[str(row.get("product_id") or name)].append({
+        by_pid[product_id].append({
             "date": row.get("date") or "",
             "name": name,
             "category": cat,

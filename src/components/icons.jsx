@@ -78,6 +78,14 @@ export function DealsTabIcon() {
   );
 }
 
+export function HotTabIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 21c3.9 0 6.5-2.6 6.5-6.1 0-2.4-1.3-4.4-3.1-5.9.1 1.6-.5 2.8-1.6 3.4.2-3.2-1.4-6.2-4.3-8.4.2 2.7-.9 4.4-2.4 6.2-1.1 1.3-1.7 2.8-1.7 4.7C5.4 18.4 8.1 21 12 21Z" />
+    </svg>
+  );
+}
+
 export function FlowTabIcon() {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

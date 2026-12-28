@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { dateRange, getProductSeries, parseCsv, parseObservations, productStats, shiftDate } from '../src/lib/priceData.js';
+import { dateRange, getProductSeries, isExcludedProduct, parseCsv, parseObservations, productStats, shiftDate } from '../src/lib/priceData.js';
 
 test('CSV parser accepts quoted commas', () => {
   assert.deepEqual(parseCsv('date,product_name,price\n2026-01-01,"한우, 등심",7000\n'), [
@@ -32,14 +32,29 @@ test('legacy grades remain separate products', () => {
 test('a current SKU continues its matching legacy product family', () => {
   const observations = parseObservations([
     'date,product_id,product_name,price',
-    '2026-11-11,legacy:포크밸리,포크밸리 삼겹살 (100g),4980',
-    '2026-11-12,05637010,포크밸리 돼지 삼겹살 (국내산) 100g,4980',
+    '2026-11-11,legacy:돼지-삼겹살-1kg팩,돼지 삼겹살 (1kg팩),2480',
+    '2026-11-12,13882167,한돈 냉장 삼겹살 구이용 (국내산) 1kg,2480',
   ].join('\n'));
   const [product] = getProductSeries(observations);
-  assert.equal(product.productId, 'pork-porkvalley-100g');
-  assert.equal(product.name, '포크밸리 삼겹살 (100g)');
+  assert.equal(product.productId, 'pork-belly-1kg');
+  assert.equal(product.name, '삼겹살 (1kg팩)');
   assert.equal(product.observations.length, 2);
-  assert.equal(product.observations.at(-1).sourceProductId, '05637010');
+  assert.equal(product.observations.at(-1).sourceProductId, '13882167');
+});
+
+test('the four retired samgyeopsal families are excluded from the board but kept in history', () => {
+  const csv = fs.readFileSync(new URL('../history/prices.csv', import.meta.url), 'utf8');
+  // Raw rows are preserved (never deleted) for the retired SKUs.
+  for (const sku of ['14144899', '05637010', '09003415', '03312834']) {
+    assert.ok(csv.includes(`,${sku},`), `raw history row missing for ${sku}`);
+  }
+  for (const name of ['국내산 한돈 꽃 삼겹살(구이) (국내산) 600g', '포크밸리 돼지 삼겹살 (국내산) 100g', '지리산 흑돼지 삼겹살 (국내산) 100g', '제주돼지 삼겹살 (국내산) 100g', '꽃 삼겹살 (600g)', '포크밸리 삼겹살 (100g)', '제주 삼겹살 (100g)', '흑돼지 삼겹살 (100g)']) {
+    assert.ok(isExcludedProduct('', name), `should be excluded: ${name}`);
+  }
+  const observations = parseObservations(csv);
+  const names = observations.map((item) => `${item.name} ${item.sourceName}`);
+  assert.ok(!names.some((text) => /꽃\s*삼겹살|포크밸리|흑돼지|제주|흑삼겹살/.test(text)));
+  assert.ok(!observations.some((item) => ['14144899', '05637010', '09003415', '03312834'].includes(item.sourceProductId)));
 });
 
 test('date range is stable and timezone-independent', () => {
@@ -77,10 +92,10 @@ test('repository data keeps historical product families continuous across curren
   const observations = parseObservations(csv);
   const products = getProductSeries(observations);
   const coreProducts = products.filter((product) => product.isCore);
-  const porkValley = products.find((product) => product.productId === 'pork-porkvalley-100g');
-  assert.equal(coreProducts.length, 10);
-  assert.equal(products.filter((product) => product.name === '포크밸리 삼겹살 (100g)').length, 1);
-  assert.equal(porkValley.observations.at(-1).date, observations.at(-1).date);
+  assert.equal(coreProducts.length, 6);
+  assert.ok(!products.some((product) => /꽃 삼겹살|포크밸리|흑돼지|제주/.test(product.name)));
+  const porkBelly = products.find((product) => product.productId === 'pork-belly-1kg');
+  assert.equal(porkBelly.observations.at(-1).date, observations.at(-1).date);
 });
 
 test('price guard drops median outliers but keeps a half-price event', () => {
