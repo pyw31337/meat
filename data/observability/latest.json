@@ -1,26 +1,26 @@
 {
   "schema": "lets_observability_v1",
-  "run_id": "meat-20261229T101107Z",
-  "observed_at": "2026-12-29T10:11:07.861753+00:00",
+  "run_id": "meat-20261229T153911Z",
+  "observed_at": "2026-12-29T15:39:11.718300+00:00",
   "service_id": "meat",
   "source": "megamart + kamis.or.kr",
   "stages": {
     "collect": {
       "status": "success",
-      "ok": 1178,
+      "ok": 1185,
       "external_fetched": 146,
-      "ledger_verified": 1032,
+      "ledger_verified": 1039,
       "artifact": true
     },
     "analyze": {
       "status": "success",
       "ok": 11,
-      "detail": "메가마트 1032건 × KAMIS 기준 146행 교차 11건"
+      "detail": "메가마트 1039건 × KAMIS 기준 146행 교차 11건"
     },
     "quality": {
       "status": "attention",
       "quality_issue_count": 1,
-      "detail": "KAMIS 기준일 2026-12-02(27.8일 전)"
+      "detail": "KAMIS 기준일 2026-12-02(28.0일 전)"
     },
     "publish": {
       "status": "success",
@@ -29,25 +29,25 @@
     "kamis": {
       "status": "stale",
       "benchmark_date": "2026-12-02",
-      "age_days": 27.8,
+      "age_days": 28.0,
       "file_generated_at": "2026-12-03T10:02:10.048684+09:00",
-      "file_age_hours": 633.1,
+      "file_age_hours": 638.6,
       "detail": "KAMIS Open-API 인증키 미설정으로 정기 수집 미연결 — data/kamis_benchmark.json 은 마지막 생성 파일 그대로"
     }
   },
   "counts": {
-    "records": 1032,
-    "unique_records": 1032,
+    "records": 1039,
+    "unique_records": 1039,
     "kamis_retail_rows": 146,
     "megamart_vs_kamis": 11,
     "kamis_benchmark_rows": 68,
     "kamis_latest_date": "2026-12-02",
-    "kamis_age_days": 27.8,
-    "increment": 10,
-    "increment_date": "2026-12-29"
+    "kamis_age_days": 28.0,
+    "increment": 7,
+    "increment_date": "2026-12-30"
   },
   "artifacts": {
-    "history": "a53a71756a24287297b500dc8b389a5f18a88f962ffb18ae07285a92c5d0009d",
+    "history": "798d83c156d9b77cedbce1cd54e42b196fb4108d548e55db7940fb2db2266d9a",
     "kamis": "2d270ca42b84a9040bbeee12b62329ea535024473d1c6677765cbacbfa54bd2a"
   },
   "note": "Persisted MegaMart price history cross-validated against aT KAMIS retail benchmark (KAMIS 기준일과 경과일을 함께 기록)."
