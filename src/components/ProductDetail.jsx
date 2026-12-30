@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { catLabel, dateKo, dateShort, num, pct, pctClass, won } from '../lib/format.js';
 import { HeartIcon, CloseIcon } from './icons.jsx';
+import Photo from './Photo.jsx';
 
 export default function ProductDetail({
   product,
@@ -29,7 +30,7 @@ export default function ProductDetail({
     >
       <section className="detail-box" role="dialog" aria-modal="true" aria-labelledby="detail-title">
         <div className="detail-photo">
-          <img src={`./photos/${product.photo}`} alt={product.name} />
+          <Photo file={product.photo} variant="detail" alt={product.name} />
           <button type="button" className="ico-btn detail-close" onClick={onClose} aria-label="상세 닫기">
             <CloseIcon />
           </button>
