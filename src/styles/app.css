@@ -1,11 +1,6 @@
 /* 렛츠미트 백지 리뉴얼 시안 3종 — 공통 뼈대 (라이트 전용) */
-@font-face {
-  font-family: 'Pretendard Variable';
-  font-weight: 45 920;
-  font-style: normal;
-  font-display: swap;
-  src: url('../assets/fonts/PretendardVariable.woff2') format('woff2-variations');
-}
+/* Pretendard Variable 은 2MB 단일 파일 자체 호스팅(구 @font-face) 대신 index.html 에서
+   동적 서브셋 CSS(unicode-range 조각, font-display:swap)를 불러온다 — 렛츠 공용 방식. */
 
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }

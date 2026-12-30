@@ -15,6 +15,7 @@ import {
   won,
 } from './lib/format.js';
 import { BellIcon, HeartIcon } from './components/icons.jsx';
+import Photo from './components/Photo.jsx';
 
 function vapidKeyBytes(key) {
   const padding = '='.repeat((4 - (key.length % 4)) % 4);
@@ -59,7 +60,7 @@ function WishRow({ product, target, onToggleFav, onSaveTarget, openDetail }) {
 
   return (
     <div className="wish-row" data-id={product.productId}>
-      <img src={`./photos/${product.photo}`} alt={product.name} loading="lazy" />
+      <Photo file={product.photo} variant="thumb" alt={product.name} />
       <div className="wish-info">
         <b>{product.name}</b>
         <small>
@@ -509,7 +510,7 @@ export default function MyPage({
                   const product = byId[id];
                   return (
                     <div className="recent-row" data-id={id} key={id}>
-                      <img src={`./photos/${product.photo}`} alt={product.name} loading="lazy" />
+                      <Photo file={product.photo} variant="thumb" alt={product.name} />
                       <div className="recent-info">
                         <b>{product.name}</b>
                         <small>{num(product.latest)}원 / 100g · {catLabel(product)} · {product.signal}</small>

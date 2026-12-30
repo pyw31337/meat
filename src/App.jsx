@@ -3,6 +3,7 @@ import meatData from './generated/meat-data.json';
 import MyPage from './MyPage.jsx';
 import LineChart from './components/LineChart.jsx';
 import ProductDetail from './components/ProductDetail.jsx';
+import Photo from './components/Photo.jsx';
 import HotsaleDetail from './components/HotsaleDetail.jsx';
 import photosCredits from './data/photos-credits.json';
 import { useStoredState } from './lib/useStoredState.js';
@@ -292,7 +293,7 @@ function HomePage({
               return (
                 <article className="lcard" data-id={product.productId} key={product.productId}>
                   <div className="lc-photo">
-                    <img src={`./photos/${product.photo}`} alt={product.name} loading="lazy" />
+                    <Photo file={product.photo} variant="card" alt={product.name} />
                     <span className="lc-rank">{String(priceRank[product.productId]).padStart(2, '0')}</span>
                     <span className={`lc-sig ${product.signalKey}`}>{product.signal}</span>
                     <button
@@ -625,7 +626,7 @@ function HomePage({
                       }}
                     >
                       <span className="rno">0{index + 1}</span>
-                      <img src={`./photos/${product.photo}`} alt={product.name} loading="lazy" />
+                      <Photo file={product.photo} variant="thumb" alt={product.name} />
                       <span className="rn">
                         <b>{product.name}</b>
                         <small>KAMIS {num(product.kamisPrice)} · {product.signal}</small>
