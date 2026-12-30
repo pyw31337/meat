@@ -2,6 +2,14 @@ export const DAY_MS = 24 * 60 * 60 * 1000;
 const nf = new Intl.NumberFormat('ko-KR');
 const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
 
+/* 날짜 표기 — LDS §27 · docs/DATE_FORMAT.md (렛츠 공통)
+ *   dateFull / dateDot / dateDotFull : 2026.12.30 (수)   — 긴 날짜(요일 포함)
+ *   dateKo                           : 26.12.30 (수)      — 약식 날짜
+ *   dateShort                        : 26.12.30          — 차트 축·좁은 자리(요일 생략)
+ *   formatDateTimeKst                : 26.12.30 (수) 15:50 — 약식 일시
+ * 데이터 값(YYYY-MM-DD)은 그대로 두고 화면 문구만 이 함수들로 만든다.
+ */
+
 export const num = (value) => (
   value === null || value === undefined || Number.isNaN(Number(value))
     ? '–'
@@ -32,13 +40,13 @@ export const shiftDate = (iso, days) => {
 
 export const diffDays = (a, b) => Math.round((parseIso(a) - parseIso(b)) / DAY_MS);
 
-export const dateShort = (iso) => (iso ? `${iso.slice(5, 7)}.${iso.slice(8, 10)}` : '–');
+export const dateShort = (iso) => (iso ? `${iso.slice(2, 4)}.${iso.slice(5, 7)}.${iso.slice(8, 10)}` : '–');
 
-export const dateDot = (iso) => (iso ? iso.replaceAll('-', '.') : '–');
+export const dateDot = (iso) => dateFull(iso);
 
 export const dateKo = (iso) => {
   if (!iso) return '–';
-  return `${iso.slice(5, 7)}.${iso.slice(8, 10)} (${WEEKDAYS[parseIso(iso).getUTCDay()]})`;
+  return `${iso.slice(2, 4)}.${iso.slice(5, 7)}.${iso.slice(8, 10)} (${WEEKDAYS[parseIso(iso).getUTCDay()]})`;
 };
 
 export const dateFull = (iso) => {
@@ -46,7 +54,7 @@ export const dateFull = (iso) => {
   return `${iso.slice(0, 4)}.${iso.slice(5, 7)}.${iso.slice(8, 10)} (${WEEKDAYS[parseIso(iso).getUTCDay()]})`;
 };
 
-export const dateDotFull = (iso) => (iso ? `${iso.slice(0, 4)}.${iso.slice(5, 7)}.${iso.slice(8, 10)}` : '–');
+export const dateDotFull = (iso) => dateFull(iso);
 
 export const dateRange = (endIso, days) => (
   Array.from({ length: days }, (_, index) => shiftDate(endIso, index - days + 1))
@@ -64,14 +72,18 @@ export const formatDateTimeKst = (iso) => {
   if (Number.isNaN(date.getTime())) return '–';
   const parts = new Intl.DateTimeFormat('en-GB', {
     timeZone: 'Asia/Seoul',
+    year: 'numeric',
     month: '2-digit',
     day: '2-digit',
+    weekday: 'short',
     hour: '2-digit',
     minute: '2-digit',
     hour12: false,
   }).formatToParts(date);
   const get = (type) => parts.find((part) => part.type === type)?.value || '';
-  return `${get('month')}.${get('day')} ${get('hour')}:${get('minute')}`;
+  const dow = { Sun: '일', Mon: '월', Tue: '화', Wed: '수', Thu: '목', Fri: '금', Sat: '토' }[get('weekday')] || '';
+  const hour = get('hour') === '24' ? '00' : get('hour');
+  return `${get('year').slice(2)}.${get('month')}.${get('day')} (${dow}) ${hour}:${get('minute')}`;
 };
 
 export const catLabel = (product) => (product.category === 'beef' ? '한우' : '삼겹살');
