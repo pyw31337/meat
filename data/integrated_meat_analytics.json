@@ -1,9 +1,9 @@
 {
   "schema": "letsmeat.integrated_analytics.v1",
-  "generated_at": "2026-12-31T03:14:01.869832+09:00",
+  "generated_at": "2026-12-31T07:59:45.535160+09:00",
   "summary": {
     "total_history_rows": 1045,
-    "unique_products_analyzed": 15,
+    "unique_products_analyzed": 12,
     "kamis_retail_benchmarks": 146,
     "kamis_matched_products": 11,
     "buy_now_recommended_count": 0
@@ -12,7 +12,13 @@
   "products": [
     {
       "product_id": "13882167",
+      "source_ids": [
+        "13882167"
+      ],
       "name": "한돈 냉장 삼겹살 구이용 (국내산) 1kg",
+      "raw_names": [
+        "한돈 냉장 삼겹살 구이용 (국내산) 1kg"
+      ],
       "category": "한돈·돼지",
       "latest_date": "2026-12-31",
       "latest_100g_krw": 2480.0,
@@ -36,14 +42,21 @@
     },
     {
       "product_id": "01794939",
-      "name": "한우 등심 1등급 구이용 (국내산) 100g",
+      "source_ids": [
+        "01794939",
+        "legacy:한우-등심-1등급-구이용-국내산-100g"
+      ],
+      "name": "한우 등심 구이용 1등급 (국내산) 100g",
+      "raw_names": [
+        "한우 등심 1등급 구이용 (국내산) 100g"
+      ],
       "category": "한우",
       "latest_date": "2026-12-31",
       "latest_100g_krw": 10800.0,
-      "observations": 49,
+      "observations": 101,
       "avg_7d_100g_krw": 10800.0,
       "avg_30d_100g_krw": 9295.3,
-      "hist_min_100g_krw": 5888.0,
+      "hist_min_100g_krw": 5192.0,
       "hist_max_100g_krw": 12800.0,
       "spread_vs_30d_pct": 16.2,
       "kamis_match": "소/등심(1등급)",
@@ -60,7 +73,13 @@
     },
     {
       "product_id": "09002692",
+      "source_ids": [
+        "09002692"
+      ],
       "name": "한우 등심 스테이크용 1등급 (국내산) 100g",
+      "raw_names": [
+        "한우 등심 스테이크용 1등급 (국내산) 100g"
+      ],
       "category": "한우",
       "latest_date": "2026-12-23",
       "latest_100g_krw": 10800.0,
@@ -80,11 +99,18 @@
       "kamis_grade_match_corrected": false,
       "signal_as_of": "2026-12-23",
       "signal_stale": true,
-      "buy_signal": "신호없음(기준일 오래됨: 2026-12-23)"
+      "buy_signal": "기준일 오래됨"
     },
     {
       "product_id": "13757212",
+      "source_ids": [
+        "13757212"
+      ],
       "name": "한돈 냉장 삼겹살 (국내산) 100g",
+      "raw_names": [
+        "돼지 냉장 삼겹살 (국내산) 100g",
+        "한돈 냉장 삼겹살 (국내산) 100g"
+      ],
       "category": "한돈·돼지",
       "latest_date": "2026-12-31",
       "latest_100g_krw": 2980.0,
@@ -108,14 +134,21 @@
     },
     {
       "product_id": "09002746",
-      "name": "한우 등심 1+등급 구이용 (국내산) 100g",
+      "source_ids": [
+        "09002746",
+        "legacy:한우-등심-1-plus등급-구이용-국내산-100g"
+      ],
+      "name": "한우 등심 구이용 1+등급 (국내산) 100g",
+      "raw_names": [
+        "한우 등심 1+등급 구이용 (국내산) 100g"
+      ],
       "category": "한우",
       "latest_date": "2026-12-31",
       "latest_100g_krw": 15800.0,
-      "observations": 49,
+      "observations": 135,
       "avg_7d_100g_krw": 15800.0,
       "avg_30d_100g_krw": 13084.0,
-      "hist_min_100g_krw": 7900.0,
+      "hist_min_100g_krw": 6320.0,
       "hist_max_100g_krw": 15800.0,
       "spread_vs_30d_pct": 20.8,
       "kamis_match": "소/등심(1+등급)",
@@ -132,7 +165,13 @@
     },
     {
       "product_id": "09005525",
+      "source_ids": [
+        "09005525"
+      ],
       "name": "한우 등심 스테이크용 1+등급 100g",
+      "raw_names": [
+        "한우 등심 스테이크용 1+등급 100g"
+      ],
       "category": "한우",
       "latest_date": "2026-12-31",
       "latest_100g_krw": 15800.0,
@@ -156,15 +195,22 @@
     },
     {
       "product_id": "02945378",
-      "name": "한우 등심 1++등급 구이용 (국내산) 100g",
+      "source_ids": [
+        "02945378",
+        "legacy:한우-등심-1-plus-plus등급-구이용-국내산-100g"
+      ],
+      "name": "한우 등심 구이용 1++등급 (국내산) 100g",
+      "raw_names": [
+        "한우 등심 1++등급 구이용 (국내산) 100g"
+      ],
       "category": "한우",
       "latest_date": "2026-12-31",
       "latest_100g_krw": 18800.0,
-      "observations": 32,
+      "observations": 69,
       "avg_7d_100g_krw": 18800.0,
       "avg_30d_100g_krw": 16808.7,
-      "hist_min_100g_krw": 10980.0,
-      "hist_max_100g_krw": 18800.0,
+      "hist_min_100g_krw": 9300.0,
+      "hist_max_100g_krw": 19800.0,
       "spread_vs_30d_pct": 11.8,
       "kamis_match": "소/등심(1++등급)",
       "kamis_national_100g_krw": 16602,
@@ -176,35 +222,17 @@
       "kamis_grade_match_corrected": true,
       "signal_as_of": "2026-12-31",
       "signal_stale": false,
-      "buy_signal": "관망(역대 최고가 부근)"
-    },
-    {
-      "product_id": "legacy:한우-등심-1-plus-plus등급-구이용-국내산-100g",
-      "name": "한우 등심 1++등급 구이용 (국내산) 100g",
-      "category": "한우",
-      "latest_date": "2026-11-11",
-      "latest_100g_krw": 9300.0,
-      "observations": 37,
-      "avg_7d_100g_krw": 16331.3,
-      "avg_30d_100g_krw": 15922.0,
-      "hist_min_100g_krw": 9300.0,
-      "hist_max_100g_krw": 19800.0,
-      "spread_vs_30d_pct": -41.6,
-      "kamis_match": null,
-      "kamis_national_100g_krw": null,
-      "kamis_benchmark_date": null,
-      "kamis_benchmark_stale": false,
-      "spread_vs_kamis_pct": null,
-      "kamis_benchmark_age_days": null,
-      "kamis_benchmark_stale_by_age": false,
-      "kamis_grade_match_corrected": false,
-      "signal_as_of": "2026-11-11",
-      "signal_stale": true,
-      "buy_signal": "신호없음(기준일 오래됨: 2026-11-11)"
+      "buy_signal": "관망"
     },
     {
       "product_id": "legacy:돼지-삼겹살-100g",
-      "name": "돼지 삼겹살 (100g)",
+      "source_ids": [
+        "legacy:돼지-삼겹살-100g"
+      ],
+      "name": "돼지 삼겹살 100g",
+      "raw_names": [
+        "돼지 삼겹살 (100g)"
+      ],
       "category": "한돈·돼지",
       "latest_date": "2026-11-11",
       "latest_100g_krw": 1788.0,
@@ -224,35 +252,17 @@
       "kamis_grade_match_corrected": false,
       "signal_as_of": "2026-11-11",
       "signal_stale": true,
-      "buy_signal": "신호없음(기준일 오래됨: 2026-11-11)"
-    },
-    {
-      "product_id": "legacy:한우-등심-1등급-구이용-국내산-100g",
-      "name": "한우 등심 1등급 구이용 (국내산) 100g",
-      "category": "한우",
-      "latest_date": "2026-11-11",
-      "latest_100g_krw": 9800.0,
-      "observations": 52,
-      "avg_7d_100g_krw": 9744.3,
-      "avg_30d_100g_krw": 10620.1,
-      "hist_min_100g_krw": 5192.0,
-      "hist_max_100g_krw": 12800.0,
-      "spread_vs_30d_pct": -7.7,
-      "kamis_match": null,
-      "kamis_national_100g_krw": null,
-      "kamis_benchmark_date": null,
-      "kamis_benchmark_stale": false,
-      "spread_vs_kamis_pct": null,
-      "kamis_benchmark_age_days": null,
-      "kamis_benchmark_stale_by_age": false,
-      "kamis_grade_match_corrected": false,
-      "signal_as_of": "2026-11-11",
-      "signal_stale": true,
-      "buy_signal": "신호없음(기준일 오래됨: 2026-11-11)"
+      "buy_signal": "기준일 오래됨"
     },
     {
       "product_id": "legacy:1등급-한우-냉장-등심-구이용-국내산-1kg",
-      "name": "1등급 한우 냉장 등심 구이용 (국내산) 1kg",
+      "source_ids": [
+        "legacy:1등급-한우-냉장-등심-구이용-국내산-1kg"
+      ],
+      "name": "한우 냉장 등심 구이용 1등급 (국내산) 1kg",
+      "raw_names": [
+        "1등급 한우 냉장 등심 구이용 (국내산) 1kg"
+      ],
       "category": "한우",
       "latest_date": "2026-07-30",
       "latest_100g_krw": 7680.0,
@@ -272,11 +282,17 @@
       "kamis_grade_match_corrected": false,
       "signal_as_of": "2026-07-30",
       "signal_stale": true,
-      "buy_signal": "신호없음(기준일 오래됨: 2026-07-30)"
+      "buy_signal": "기준일 오래됨"
     },
     {
       "product_id": "legacy:돼지-삼겹살-1kg팩",
-      "name": "돼지 삼겹살 (1kg팩)",
+      "source_ids": [
+        "legacy:돼지-삼겹살-1kg팩"
+      ],
+      "name": "돼지 삼겹살 1kg",
+      "raw_names": [
+        "돼지 삼겹살 (1kg팩)"
+      ],
       "category": "한돈·돼지",
       "latest_date": "2026-11-11",
       "latest_100g_krw": 2480.0,
@@ -296,11 +312,17 @@
       "kamis_grade_match_corrected": false,
       "signal_as_of": "2026-11-11",
       "signal_stale": true,
-      "buy_signal": "신호없음(기준일 오래됨: 2026-11-11)"
+      "buy_signal": "기준일 오래됨"
     },
     {
       "product_id": "14120817",
-      "name": "[1++등급] 한우 등심 구이용 (국내산) 600g",
+      "source_ids": [
+        "14120817"
+      ],
+      "name": "한우 등심 구이용 1++등급 (국내산) 600g",
+      "raw_names": [
+        "[1++등급] 한우 등심 구이용 (국내산) 600g"
+      ],
       "category": "한우",
       "latest_date": "2026-11-15",
       "latest_100g_krw": 9300.0,
@@ -320,11 +342,17 @@
       "kamis_grade_match_corrected": false,
       "signal_as_of": "2026-11-15",
       "signal_stale": true,
-      "buy_signal": "신호없음(기준일 오래됨: 2026-11-15)"
+      "buy_signal": "기준일 오래됨"
     },
     {
       "product_id": "09161924",
+      "source_ids": [
+        "09161924"
+      ],
       "name": "돼지 삼겹살 구이용 (국내산) 400g",
+      "raw_names": [
+        "돼지 삼겹살 구이용 (국내산) 400g"
+      ],
       "category": "한돈·돼지",
       "latest_date": "2026-12-30",
       "latest_100g_krw": 3975.0,
@@ -345,30 +373,6 @@
       "signal_as_of": "2026-12-30",
       "signal_stale": false,
       "buy_signal": "관망(역대 최고가 부근)"
-    },
-    {
-      "product_id": "legacy:한우-등심-1-plus등급-구이용-국내산-100g",
-      "name": "한우 등심 1+등급 구이용 (국내산) 100g",
-      "category": "한우",
-      "latest_date": "2026-11-11",
-      "latest_100g_krw": 15800.0,
-      "observations": 86,
-      "avg_7d_100g_krw": 12004.3,
-      "avg_30d_100g_krw": 11957.0,
-      "hist_min_100g_krw": 6320.0,
-      "hist_max_100g_krw": 15800.0,
-      "spread_vs_30d_pct": 32.1,
-      "kamis_match": null,
-      "kamis_national_100g_krw": null,
-      "kamis_benchmark_date": null,
-      "kamis_benchmark_stale": false,
-      "spread_vs_kamis_pct": null,
-      "kamis_benchmark_age_days": null,
-      "kamis_benchmark_stale_by_age": false,
-      "kamis_grade_match_corrected": false,
-      "signal_as_of": "2026-11-11",
-      "signal_stale": true,
-      "buy_signal": "신호없음(기준일 오래됨: 2026-11-11)"
     }
   ]
 }

@@ -81,10 +81,13 @@ function coreProduct(productId, name, category) {
 }
 
 function supplementaryName(name) {
+  /* 표시용 통일: [1++등급] → 1++등급, (1kg팩)·(100g) → 1kg·100g (LDS 표시 표준 §5 축산물). */
   return name
+    .replace(/^\[([^\]]*등급)\]\s*/, '$1 ')
     .replace(/^\[[^\]]+\]\s*/, '')
     .replace(/\s*구이용\s*/g, ' ')
     .replace(/\s*\(국내산\)\s*/g, ' ')
+    .replace(/\s*\((\d+(?:\.\d+)?)\s*(kg|g)\s*(?:팩|박스|개|개입)?\)\s*/gi, ' $1$2 ')
     .replace(/\s+/g, ' ')
     .trim();
 }
@@ -111,10 +114,10 @@ export function isExcludedProduct(rawProductId, name) {
 // keeps one continuous series instead of showing two cards for the same item.
 export function productIdentity(rawProductId, name) {
   if (isExcludedProduct(rawProductId, name)) return null;
-  if (name.includes('삼겹살') && name.includes('1kg')) return coreProduct('pork-belly-1kg', '삼겹살 (1kg팩)', 'pork');
-  if (name.includes('삼겹살')) return coreProduct('pork-belly-100g', '삼겹살 (100g)', 'pork');
+  if (name.includes('삼겹살') && name.includes('1kg')) return coreProduct('pork-belly-1kg', '삼겹살 1kg', 'pork');
+  if (name.includes('삼겹살')) return coreProduct('pork-belly-100g', '삼겹살 100g', 'pork');
 
-  if (name.includes('1kg') && name.includes('한우') && name.includes('등심')) return coreProduct('beef-grade-1-1kg', '1등급 한우 등심 (1kg)', 'beef');
+  if (name.includes('1kg') && name.includes('한우') && name.includes('등심')) return coreProduct('beef-grade-1-1kg', '1등급 한우 등심 1kg', 'beef');
   if (name.includes('1++등급') && name.includes('등심') && !name.includes('갈비살') && !name.includes('특수부위')) return coreProduct('beef-grade-1pp', '1++등급 한우 등심', 'beef');
   if (name.includes('1+등급') && name.includes('등심')) return coreProduct('beef-grade-1p', '1+등급 한우 등심', 'beef');
   if (name.includes('1등급') && name.includes('한우') && name.includes('등심')) return coreProduct('beef-grade-1', '1등급 한우 등심', 'beef');
