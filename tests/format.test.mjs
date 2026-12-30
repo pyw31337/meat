@@ -2,7 +2,7 @@
 // 실행: node --test tests/format.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { dateFull, dateKo, dateShort, dateDot, dateDotFull, formatDateTimeKst, shiftDate } from '../src/lib/format.js';
+import { dateFull, dateKo, dateShort, dateTick, dateDot, dateDotFull, formatDateTimeKst, shiftDate } from '../src/lib/format.js';
 
 test('긴 날짜 — 2026.12.30 (수)', () => {
   for (const f of [dateFull, dateDot, dateDotFull]) {
@@ -22,6 +22,11 @@ test('좁은 자리 — 26.12.30 (연·월·일 두 자리, 구분자 마침표)
   assert.equal(dateShort('2026-12-30'), '26.12.30');
   assert.ok(!dateShort('2026-12-30').includes('-'));
   assert.equal(dateShort(''), '–');
+});
+
+test('차트 축 — 12.30 (월.일, §27-5 좁은 자리)', () => {
+  assert.equal(dateTick('2026-12-30'), '12.30');
+  assert.equal(dateTick(''), '');
 });
 
 test('일시 — 26.12.30 (수) 15:50 (KST, 24시간제)', () => {

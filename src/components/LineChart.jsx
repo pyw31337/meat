@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { dateKo, dateShort, diffDays, num, shiftDate } from '../lib/format.js';
+import { dateKo, dateTick, diffDays, num, shiftDate } from '../lib/format.js';
 
 function niceStep(raw) {
   if (!(raw > 0)) return 1;
@@ -77,7 +77,7 @@ export default function LineChart({ series, days, endDate, firstDate, valueSuffi
           y={H - 8}
           textAnchor="middle"
           className="lc-axis"
-        >{dateShort(start)}</text>,
+        >{dateTick(start)}</text>,
       );
     } else {
       const ticks = 5;
@@ -90,7 +90,7 @@ export default function LineChart({ series, days, endDate, firstDate, valueSuffi
             y={H - 8}
             textAnchor={i === 0 ? 'start' : i === ticks ? 'end' : 'middle'}
             className="lc-axis"
-          >{dateShort(date)}</text>,
+          >{dateTick(date)}</text>,
         );
       }
     }

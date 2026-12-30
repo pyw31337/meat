@@ -5,7 +5,8 @@ const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
 /* 날짜 표기 — LDS §27 · docs/DATE_FORMAT.md (렛츠 공통)
  *   dateFull / dateDot / dateDotFull : 2026.12.30 (수)   — 긴 날짜(요일 포함)
  *   dateKo                           : 26.12.30 (수)      — 약식 날짜
- *   dateShort                        : 26.12.30          — 차트 축·좁은 자리(요일 생략)
+ *   dateShort                        : 26.12.30          — 좁은 자리(요일 생략)
+ *   dateTick                         : 12.30             — 차트 축
  *   formatDateTimeKst                : 26.12.30 (수) 15:50 — 약식 일시
  * 데이터 값(YYYY-MM-DD)은 그대로 두고 화면 문구만 이 함수들로 만든다.
  */
@@ -41,6 +42,8 @@ export const shiftDate = (iso, days) => {
 export const diffDays = (a, b) => Math.round((parseIso(a) - parseIso(b)) / DAY_MS);
 
 export const dateShort = (iso) => (iso ? `${iso.slice(2, 4)}.${iso.slice(5, 7)}.${iso.slice(8, 10)}` : '–');
+/* 차트 축처럼 폭이 매우 좁은 자리만 월.일 (LDS §27-5) */
+export const dateTick = (iso) => (iso ? `${iso.slice(5, 7)}.${iso.slice(8, 10)}` : '');
 
 export const dateDot = (iso) => dateFull(iso);
 
