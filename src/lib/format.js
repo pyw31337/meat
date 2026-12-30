@@ -100,12 +100,12 @@ export const signalClass = (product) => ({
 
 export const shortSignalName = (product) => {
   const map = {
-    '삼겹살 (100g)': '삼겹살',
-    '삼겹살 (1kg팩)': '1kg팩',
+    '삼겹살 100g': '삼겹살',
+    '삼겹살 1kg': '1kg',
     '1등급 한우 등심': '1등급 등심',
     '1+등급 한우 등심': '1+ 등심',
     '1++등급 한우 등심': '1++ 등심',
-    '1등급 한우 등심 (1kg)': '1등급 등심 1kg',
+    '1등급 한우 등심 1kg': '1등급 등심 1kg',
   };
   return map[product.name] || product.name;
 };

@@ -31,6 +31,8 @@ SIGNAL_STRONG_BUY = "적극매수(저점·전국소매평균 대비 유리)"
 SIGNAL_BUY = "매수적정"
 SIGNAL_WATCH = "관망"
 SIGNAL_WATCH_NEAR_MAX = "관망(역대 최고가 부근)"
+SIGNAL_STALE = "기준일 오래됨"
+SIGNAL_NO_DATE = "기준일 없음"
 
 
 def filter_price_outliers(
@@ -86,10 +88,11 @@ def classify_buy_signal(
     kamis_benchmark_date: date | None,
 ) -> str:
     # Stale basis: never present an old observation as a current signal.
+    # 기준일은 신호 문구에 끼워 넣지 않고 signal_as_of 필드로 따로 둔다.
     if latest_date is None:
-        return "신호없음(기준일 없음)"
+        return SIGNAL_NO_DATE
     if not _is_fresh(latest_date, today):
-        return f"신호없음(기준일 오래됨: {latest_date.isoformat()})"
+        return SIGNAL_STALE
     # All-time-high guard: no low/strong-buy (or buy) signal near the max.
     if hist_max > 0 and latest_price >= hist_max * NEAR_HIST_MAX_RATIO:
         return SIGNAL_WATCH_NEAR_MAX
@@ -162,6 +165,58 @@ def benchmark_age_days(value: Any, today: date) -> int | None:
     return max(0, (today - parsed).days)
 
 
+# ── 표시용 상품명 정규화 (lets docs/DATA_DISPLAY_STANDARD.md §5 축산물) ─────────────
+GRADE_TOKEN_RE = re.compile(r"(1\+\+|1\+|1|2|3)\s*등급")
+ORIGIN_RE = re.compile(r"\((국내산|수입산|미국산|호주산|캐나다산|스페인산|칠레산|독일산|덴마크산|네덜란드산|브라질산|우루과이산|뉴질랜드산|멕시코산|오스트리아산)\)")
+WEIGHT_RE = re.compile(r"\(?\s*(\d+(?:\.\d+)?)\s*(kg|g)\s*(?:팩|박스|개|개입)?\s*\)?", re.IGNORECASE)
+
+
+def normalize_weight(number: float, unit: str) -> str:
+    """중량 표기 통일: 1,000g 이상은 kg, 괄호·'팩' 꼬리표 제거 — (1kg팩) → 1kg, (100g) → 100g."""
+    grams = number * 1000 if str(unit).lower() == "kg" else number
+    if grams >= 1000:
+        value = grams / 1000
+        text = f"{value:.1f}".rstrip("0").rstrip(".")
+        return f"{text}kg"
+    return f"{int(grams)}g" if grams == int(grams) else f"{grams:g}g"
+
+
+def normalize_product_name(name: str) -> str:
+    """수집 상품명을 표준 슬롯 순서(품명 · 등급 · 원산지 · 중량)로 정리한다.
+
+    `[1++등급] 한우 등심 구이용 (국내산) 600g` → `한우 등심 구이용 1++등급 (국내산) 600g`
+    `1등급 한우 냉장 등심 구이용 (국내산) 1kg` → `한우 냉장 등심 구이용 1등급 (국내산) 1kg`
+    `돼지 삼겹살 (1kg팩)` → `돼지 삼겹살 1kg`
+    """
+    s = re.sub(r"\s+", " ", str(name or "")).strip()
+    if not s:
+        return ""
+    grade = ""
+    m = re.match(r"^\[([^\]]+)\]\s*", s)
+    if m and "등급" in m.group(1):
+        grade = m.group(1).strip()
+        s = s[m.end():].strip()
+    gm = GRADE_TOKEN_RE.search(s)
+    if gm:
+        grade = grade or f"{gm.group(1)}등급"
+        s = (s[:gm.start()] + " " + s[gm.end():]).strip()
+    origins = [om.group(1) for om in ORIGIN_RE.finditer(s)]
+    if origins:
+        s = ORIGIN_RE.sub(" ", s)
+    weights = [normalize_weight(float(wm.group(1)), wm.group(2)) for wm in WEIGHT_RE.finditer(s)]
+    if weights:
+        s = WEIGHT_RE.sub(" ", s)
+    base = re.sub(r"\s+", " ", s).strip()
+    pieces = [base, grade, f"({origins[0]})" if origins else "", weights[0] if weights else ""]
+    return " ".join(piece for piece in pieces if piece).strip() or str(name).strip()
+
+
+def _row_priority(item: dict[str, Any]) -> tuple[int, str]:
+    """같은 날짜에 두 상품 ID(legacy·현재 SKU)가 겹치면 현재 SKU(숫자 ID)를 남긴다."""
+    pid = str(item.get("product_id") or "")
+    return (1 if pid.isdigit() else 0, item.get("date") or "")
+
+
 def main() -> int:
     csv_path = ROOT / "history" / "prices.csv"
     kamis_path = ROOT / "data" / "kamis_benchmark.json"
@@ -171,7 +226,21 @@ def main() -> int:
     with csv_path.open(newline="", encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
 
-    by_pid: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    # 같은 SKU가 이름을 바꾼 경우(돼지 냉장 삼겹살 → 한돈 냉장 삼겹살)가 있으므로
+    # 숫자 SKU 는 가장 최근 이름 하나로 표시 이름을 고정한다.
+    latest_display_by_id: dict[str, tuple[str, str]] = {}
+    for row in rows:
+        name = str(row.get("product_name") or row.get("name") or "")
+        product_id = str(row.get("product_id") or name)
+        if not product_id.isdigit():
+            continue
+        date = row.get("date") or ""
+        prev = latest_display_by_id.get(product_id)
+        if prev is None or date >= prev[0]:
+            latest_display_by_id[product_id] = (date, normalize_product_name(name))
+
+    # 표시 이름 기준으로 묶는다 — 같은 이름의 legacy 행과 현재 SKU 행은 한 상품으로 합친다.
+    by_name: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for row in rows:
         try:
             p100 = float(row.get("price") or 0)
@@ -184,14 +253,16 @@ def main() -> int:
         if is_excluded_pork_row(product_id, name):
             continue
         cat = "한우" if "한우" in name else ("한돈·돼지" if ("삼겹" in name or "돼지" in name or "한돈" in name) else "기타축산")
-        by_pid[product_id].append({
+        display = latest_display_by_id[product_id][1] if product_id in latest_display_by_id else normalize_product_name(name)
+        by_name[display].append({
             "date": row.get("date") or "",
+            "product_id": product_id,
             "name": name,
             "category": cat,
             "price_per_100g": round(p100, 1),
         })
 
-    by_pid = filter_price_outliers(by_pid)
+    by_name = filter_price_outliers(by_name)
 
     kamis = json.loads(kamis_path.read_text(encoding="utf-8")) if kamis_path.exists() else {}
     kamis_matches = {str(m.get("megamart_id") or m.get("megamart_name")): m for m in (kamis.get("megamart_vs_kamis") or [])}
@@ -200,8 +271,16 @@ def main() -> int:
     today = now.date()
     product_analytics = []
     buy_now_count = 0
-    for pid, series in by_pid.items():
-        series.sort(key=lambda x: x["date"])
+    for display_name, series in by_name.items():
+        # 같은 날짜가 두 번 나오면(legacy + 현재 SKU) 한 번만, 현재 SKU를 우선한다.
+        dedup: dict[str, dict[str, Any]] = {}
+        for item in series:
+            prev = dedup.get(item["date"])
+            if prev is None or _row_priority(item) > _row_priority(prev):
+                dedup[item["date"]] = item
+        series = [dedup[key] for key in sorted(dedup)]
+        if not series:
+            continue
         latest = series[-1]
         p100_list = [s["price_per_100g"] for s in series]
         avg_30 = round(sum(p100_list[-30:]) / len(p100_list[-30:]), 1)
@@ -209,7 +288,14 @@ def main() -> int:
         hist_min = min(p100_list)
         hist_max = max(p100_list)
 
-        km = kamis_matches.get(pid) or kamis_matches.get(latest["name"]) or {}
+        source_ids = sorted({str(s["product_id"]) for s in series})
+        raw_names = sorted({str(s["name"]) for s in series})
+        # KAMIS 대조는 현재 SKU ID와 원문 상품명 후보를 모두 살펴본다.
+        km: dict[str, Any] = {}
+        for key in list(reversed(source_ids)) + list(reversed([s["name"] for s in series])):
+            km = kamis_matches.get(key) or {}
+            if km:
+                break
         km = correct_kamis_grade_match(km, latest["name"], latest["price_per_100g"], kamis.get("livestock_benchmarks") or [])
         kamis_100 = km.get("kamis_benchmark_price_per_100g")
         kamis_benchmark_date = parse_date(km.get("kamis_benchmark_date"))
@@ -232,9 +318,12 @@ def main() -> int:
         if signal == SIGNAL_STRONG_BUY:
             buy_now_count += 1
 
+        product_id = latest["product_id"] if str(latest["product_id"]).isdigit() else (source_ids[0] if source_ids else latest["product_id"])
         product_analytics.append({
-            "product_id": pid,
-            "name": latest["name"],
+            "product_id": product_id,
+            "source_ids": source_ids,
+            "name": display_name,
+            "raw_names": raw_names,
             "category": latest["category"],
             "latest_date": latest["date"],
             "latest_100g_krw": latest["price_per_100g"],

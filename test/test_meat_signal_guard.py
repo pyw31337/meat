@@ -49,10 +49,12 @@ class MeatSignalGuardTest(unittest.TestCase):
         result = signal(latest_price=990.0, hist_max=1000.0)
         self.assertEqual(result, "관망(역대 최고가 부근)")
 
-    def test_stale_basis_date_shows_no_signal_with_date(self):
+    def test_stale_basis_date_shows_clean_label_and_date_is_separate(self):
+        # 신호 문구에는 날짜를 넣지 않는다 — 날짜는 signal_as_of 필드가 따로 갖는다.
         stale = TODAY - timedelta(days=22)
         result = signal(latest_date=stale)
-        self.assertEqual(result, f"신호없음(기준일 오래됨: {stale.isoformat()})")
+        self.assertEqual(result, "기준일 오래됨")
+        self.assertEqual(signal(latest_date=None), "기준일 없음")
 
     def test_stale_kamis_benchmark_cannot_trigger_strong_buy(self):
         result = signal(

@@ -37,7 +37,7 @@ test('a current SKU continues its matching legacy product family', () => {
   ].join('\n'));
   const [product] = getProductSeries(observations);
   assert.equal(product.productId, 'pork-belly-1kg');
-  assert.equal(product.name, '삼겹살 (1kg팩)');
+  assert.equal(product.name, '삼겹살 1kg');
   assert.equal(product.observations.length, 2);
   assert.equal(product.observations.at(-1).sourceProductId, '13882167');
 });
