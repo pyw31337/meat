@@ -1,0 +1,15 @@
+{
+  "schema": "lets.ledger_index.v1",
+  "owner": "meat",
+  "updated_at": "2026-12-31T10:45:27+09:00",
+  "hash_rule": "NFKC -> lowercase -> collapse whitespace; h = (h * 31 + codePoint) % 256; 2-digit lowercase hex",
+  "kinds": {
+    "meat_item": {
+      "count": 640,
+      "indexed_keys": 639,
+      "buckets": 256,
+      "shard_template": "ledger/name-shards/item/{shard}.json",
+      "landing_template": "meat/detail.html?id={id}"
+    }
+  }
+}
