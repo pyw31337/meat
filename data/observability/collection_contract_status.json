@@ -3,7 +3,7 @@
   "contract": "meat-collection-contract",
   "mode": "shadow",
   "blocking": false,
-  "checked_at": "2026-12-31T14:55:06.387902+09:00",
+  "checked_at": "2026-12-31T18:56:14.047424+09:00",
   "date": "2026-12-31",
   "timezone": "Asia/Seoul",
   "source": "history/prices.csv",
@@ -12,13 +12,9 @@
   "expected_product_count": 6,
   "expected_product_count_min": 6,
   "expected_product_count_max": 8,
-  "actual_product_count": 6,
+  "actual_product_count": 7,
   "missing_required": [],
   "stock_dependent_missing": [
-    {
-      "product_id": "09002692",
-      "product_name": "한우 등심 스테이크용 1등급 (국내산) 100g"
-    },
     {
       "product_id": "09161924",
       "product_name": "돼지 삼겹살 구이용 (국내산) 400g"
@@ -38,7 +34,7 @@
     "warnings": 0,
     "holds": 0,
     "missing_required": 0,
-    "stock_dependent_missing": 2,
+    "stock_dependent_missing": 1,
     "untracked_products": 0
   },
   "violations": [],
@@ -66,6 +62,18 @@
       "price_guard_ok": true,
       "previous_date": "2026-12-30",
       "previous_price": 18800,
+      "change_percent": 0.0,
+      "drop_level": "pass"
+    },
+    {
+      "product_id": "09002692",
+      "product_name": "한우 등심 스테이크용 1등급 (국내산) 100g",
+      "price": 10800,
+      "median_prior_price": 8980,
+      "price_guard_ratio": 1.2027,
+      "price_guard_ok": true,
+      "previous_date": "2026-12-23",
+      "previous_price": 10800,
       "change_percent": 0.0,
       "drop_level": "pass"
     },
