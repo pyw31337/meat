@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { catLabel, dateKo, dateShort, num, pct, pctClass, won } from '../lib/format.js';
 import { HeartIcon, CloseIcon } from './icons.jsx';
 import Photo from './Photo.jsx';
@@ -12,6 +12,23 @@ export default function ProductDetail({
   onClose,
 }) {
   const [draft, setDraft] = useState(target ? String(target) : '');
+  const [cartCompareUrl, setCartCompareUrl] = useState(null);
+
+  useEffect(() => {
+    let alive = true;
+    setCartCompareUrl(null);
+    const sdk = typeof window !== 'undefined' ? window.LetsEntity : null;
+    if (sdk && typeof sdk.resolve === 'function' && product?.name) {
+      sdk.resolve('cart_product', product.name)
+        .then((res) => {
+          if (alive && res && res.found && !res.ambiguous && res.url && res.id) {
+            setCartCompareUrl(res.url);
+          }
+        })
+        .catch(() => {});
+    }
+    return () => { alive = false; };
+  }, [product?.name]);
   const reached = target && product.latest <= target;
   const diff = target ? product.latest - target : 0;
 
@@ -46,6 +63,15 @@ export default function ProductDetail({
             <em className={`delta ${pctClass(product.vsKamisPct)}`} style={{ fontStyle: 'normal', fontWeight: 850 }}>
               {pct(product.vsKamisPct)} vs KAMIS
             </em>
+          </div>
+          <div className="detail-cart-ref" style={{ fontSize: '13px', marginBottom: '8px' }}>
+            {cartCompareUrl ? (
+              <a className="lds-entity" href={cartCompareUrl} target="_blank" rel="noopener">
+                렛츠카트 100g 단가 비교
+              </a>
+            ) : (
+              <span>렛츠카트 100g 단가 비교</span>
+            )}
           </div>
           <div className="detail-actions">
             <span className={`tag ${product.signalKey === 'buy' ? 'tag-buy' : product.signalKey === 'high' ? 'tag-high' : 'tag-fair'}`}>
