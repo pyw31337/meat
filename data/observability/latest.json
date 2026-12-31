@@ -1,7 +1,7 @@
 {
   "schema": "lets_observability_v1",
-  "run_id": "meat-20261231T150647Z",
-  "observed_at": "2026-12-31T15:06:47.499928+00:00",
+  "run_id": "meat-20261231T182310Z",
+  "observed_at": "2026-12-31T18:23:10.271649+00:00",
   "service_id": "meat",
   "source": "megamart + kamis.or.kr",
   "stages": {
@@ -20,7 +20,7 @@
     "quality": {
       "status": "attention",
       "quality_issue_count": 1,
-      "detail": "KAMIS 기준일 2026-12-02(30.0일 전)"
+      "detail": "KAMIS 기준일 2026-12-02(30.1일 전)"
     },
     "publish": {
       "status": "success",
@@ -29,9 +29,9 @@
     "kamis": {
       "status": "stale",
       "benchmark_date": "2026-12-02",
-      "age_days": 30.0,
+      "age_days": 30.1,
       "file_generated_at": "2026-12-03T10:02:10.048684+09:00",
-      "file_age_hours": 686.1,
+      "file_age_hours": 689.4,
       "detail": "KAMIS Open-API 인증키 미설정으로 정기 수집 미연결 — data/kamis_benchmark.json 은 마지막 생성 파일 그대로"
     }
   },
@@ -42,12 +42,12 @@
     "megamart_vs_kamis": 11,
     "kamis_benchmark_rows": 68,
     "kamis_latest_date": "2026-12-02",
-    "kamis_age_days": 30.0,
+    "kamis_age_days": 30.1,
     "increment": 7,
     "increment_date": "2027-01-01"
   },
   "artifacts": {
-    "history": "0299401e89f933ce1ba785f0a5400e7606399ffd362ae5395a02af6cbfc9a323",
+    "history": "e331d71da3518d25d1796f3182981acbbbb36197f5b7e5ce6199e419866dc3b9",
     "kamis": "2d270ca42b84a9040bbeee12b62329ea535024473d1c6677765cbacbfa54bd2a"
   },
   "note": "Persisted MegaMart price history cross-validated against aT KAMIS retail benchmark (KAMIS 기준일과 경과일을 함께 기록)."

@@ -1,15 +1,384 @@
 {
   "schema": "letsmeat.integrated_analytics.v1",
-  "generated_at": "2027-01-01T00:06:47.474854+09:00",
+  "generated_at": "2027-01-01T03:23:10.249507+09:00",
   "summary": {
     "total_history_rows": 1053,
     "unique_products_analyzed": 12,
     "kamis_retail_benchmarks": 146,
     "kamis_matched_products": 11,
-    "buy_now_recommended_count": 0
+    "buy_now_recommended_count": 6
   },
-  "top_buy_opportunities": [],
+  "top_buy_opportunities": [
+    {
+      "product_id": "01794939",
+      "source_ids": [
+        "01794939",
+        "legacy:한우-등심-1등급-구이용-국내산-100g"
+      ],
+      "name": "한우 등심 구이용 1등급 (국내산) 100g",
+      "raw_names": [
+        "한우 등심 1등급 구이용 (국내산) 100g"
+      ],
+      "category": "한우",
+      "latest_date": "2027-01-01",
+      "latest_100g_krw": 5980.0,
+      "observations": 102,
+      "avg_7d_100g_krw": 10111.4,
+      "avg_30d_100g_krw": 9068.0,
+      "hist_min_100g_krw": 5192.0,
+      "hist_max_100g_krw": 12800.0,
+      "spread_vs_30d_pct": -34.1,
+      "kamis_match": "소/등심(1등급)",
+      "kamis_national_100g_krw": 12066,
+      "kamis_benchmark_date": "2026-12-01",
+      "kamis_benchmark_stale": true,
+      "spread_vs_kamis_pct": -50.4,
+      "kamis_benchmark_age_days": 31,
+      "kamis_benchmark_stale_by_age": true,
+      "kamis_grade_match_corrected": false,
+      "signal_as_of": "2027-01-01",
+      "signal_stale": false,
+      "buy_signal": "적극매수(저점·전국소매평균 대비 유리)"
+    },
+    {
+      "product_id": "09002692",
+      "source_ids": [
+        "09002692"
+      ],
+      "name": "한우 등심 스테이크용 1등급 (국내산) 100g",
+      "raw_names": [
+        "한우 등심 스테이크용 1등급 (국내산) 100g"
+      ],
+      "category": "한우",
+      "latest_date": "2027-01-01",
+      "latest_100g_krw": 5980.0,
+      "observations": 43,
+      "avg_7d_100g_krw": 7882.9,
+      "avg_30d_100g_krw": 8837.3,
+      "hist_min_100g_krw": 5888.0,
+      "hist_max_100g_krw": 12800.0,
+      "spread_vs_30d_pct": -32.3,
+      "kamis_match": "소/등심(1등급)",
+      "kamis_national_100g_krw": 12066,
+      "kamis_benchmark_date": "2026-12-01",
+      "kamis_benchmark_stale": true,
+      "spread_vs_kamis_pct": -50.4,
+      "kamis_benchmark_age_days": 31,
+      "kamis_benchmark_stale_by_age": true,
+      "kamis_grade_match_corrected": false,
+      "signal_as_of": "2027-01-01",
+      "signal_stale": false,
+      "buy_signal": "적극매수(저점·전국소매평균 대비 유리)"
+    },
+    {
+      "product_id": "09002746",
+      "source_ids": [
+        "09002746",
+        "legacy:한우-등심-1-plus등급-구이용-국내산-100g"
+      ],
+      "name": "한우 등심 구이용 1+등급 (국내산) 100g",
+      "raw_names": [
+        "한우 등심 1+등급 구이용 (국내산) 100g"
+      ],
+      "category": "한우",
+      "latest_date": "2027-01-01",
+      "latest_100g_krw": 7900.0,
+      "observations": 136,
+      "avg_7d_100g_krw": 14671.4,
+      "avg_30d_100g_krw": 13014.7,
+      "hist_min_100g_krw": 6320.0,
+      "hist_max_100g_krw": 15800.0,
+      "spread_vs_30d_pct": -39.3,
+      "kamis_match": "소/등심(1+등급)",
+      "kamis_national_100g_krw": 14243,
+      "kamis_benchmark_date": "2026-12-01",
+      "kamis_benchmark_stale": true,
+      "spread_vs_kamis_pct": -44.5,
+      "kamis_benchmark_age_days": 31,
+      "kamis_benchmark_stale_by_age": true,
+      "kamis_grade_match_corrected": true,
+      "signal_as_of": "2027-01-01",
+      "signal_stale": false,
+      "buy_signal": "적극매수(저점·전국소매평균 대비 유리)"
+    },
+    {
+      "product_id": "09005525",
+      "source_ids": [
+        "09005525"
+      ],
+      "name": "한우 등심 스테이크용 1+등급 100g",
+      "raw_names": [
+        "한우 등심 스테이크용 1+등급 100g"
+      ],
+      "category": "한우",
+      "latest_date": "2027-01-01",
+      "latest_100g_krw": 7900.0,
+      "observations": 50,
+      "avg_7d_100g_krw": 14671.4,
+      "avg_30d_100g_krw": 13014.7,
+      "hist_min_100g_krw": 7900.0,
+      "hist_max_100g_krw": 15800.0,
+      "spread_vs_30d_pct": -39.3,
+      "kamis_match": "소/등심(1+등급)",
+      "kamis_national_100g_krw": 14243,
+      "kamis_benchmark_date": "2026-12-01",
+      "kamis_benchmark_stale": true,
+      "spread_vs_kamis_pct": -44.5,
+      "kamis_benchmark_age_days": 31,
+      "kamis_benchmark_stale_by_age": true,
+      "kamis_grade_match_corrected": true,
+      "signal_as_of": "2027-01-01",
+      "signal_stale": false,
+      "buy_signal": "적극매수(저점·전국소매평균 대비 유리)"
+    },
+    {
+      "product_id": "02945378",
+      "source_ids": [
+        "02945378",
+        "legacy:한우-등심-1-plus-plus등급-구이용-국내산-100g"
+      ],
+      "name": "한우 등심 구이용 1++등급 (국내산) 100g",
+      "raw_names": [
+        "한우 등심 1++등급 구이용 (국내산) 100g"
+      ],
+      "category": "한우",
+      "latest_date": "2027-01-01",
+      "latest_100g_krw": 9400.0,
+      "observations": 70,
+      "avg_7d_100g_krw": 17457.1,
+      "avg_30d_100g_krw": 16756.0,
+      "hist_min_100g_krw": 9300.0,
+      "hist_max_100g_krw": 19800.0,
+      "spread_vs_30d_pct": -43.9,
+      "kamis_match": "소/등심(1++등급)",
+      "kamis_national_100g_krw": 16602,
+      "kamis_benchmark_date": "2026-12-01",
+      "kamis_benchmark_stale": true,
+      "spread_vs_kamis_pct": -43.4,
+      "kamis_benchmark_age_days": 31,
+      "kamis_benchmark_stale_by_age": true,
+      "kamis_grade_match_corrected": true,
+      "signal_as_of": "2027-01-01",
+      "signal_stale": false,
+      "buy_signal": "적극매수(저점·전국소매평균 대비 유리)"
+    },
+    {
+      "product_id": "13757212",
+      "source_ids": [
+        "13757212"
+      ],
+      "name": "한돈 냉장 삼겹살 (국내산) 100g",
+      "raw_names": [
+        "돼지 냉장 삼겹살 (국내산) 100g",
+        "한돈 냉장 삼겹살 (국내산) 100g"
+      ],
+      "category": "한돈·돼지",
+      "latest_date": "2027-01-01",
+      "latest_100g_krw": 1590.0,
+      "observations": 50,
+      "avg_7d_100g_krw": 2078.6,
+      "avg_30d_100g_krw": 1844.5,
+      "hist_min_100g_krw": 1490.0,
+      "hist_max_100g_krw": 2980.0,
+      "spread_vs_30d_pct": -13.8,
+      "kamis_match": "돼지/삼겹살",
+      "kamis_national_100g_krw": 2789,
+      "kamis_benchmark_date": "2026-12-01",
+      "kamis_benchmark_stale": true,
+      "spread_vs_kamis_pct": -43.0,
+      "kamis_benchmark_age_days": 31,
+      "kamis_benchmark_stale_by_age": true,
+      "kamis_grade_match_corrected": false,
+      "signal_as_of": "2027-01-01",
+      "signal_stale": false,
+      "buy_signal": "적극매수(저점·전국소매평균 대비 유리)"
+    }
+  ],
   "products": [
+    {
+      "product_id": "01794939",
+      "source_ids": [
+        "01794939",
+        "legacy:한우-등심-1등급-구이용-국내산-100g"
+      ],
+      "name": "한우 등심 구이용 1등급 (국내산) 100g",
+      "raw_names": [
+        "한우 등심 1등급 구이용 (국내산) 100g"
+      ],
+      "category": "한우",
+      "latest_date": "2027-01-01",
+      "latest_100g_krw": 5980.0,
+      "observations": 102,
+      "avg_7d_100g_krw": 10111.4,
+      "avg_30d_100g_krw": 9068.0,
+      "hist_min_100g_krw": 5192.0,
+      "hist_max_100g_krw": 12800.0,
+      "spread_vs_30d_pct": -34.1,
+      "kamis_match": "소/등심(1등급)",
+      "kamis_national_100g_krw": 12066,
+      "kamis_benchmark_date": "2026-12-01",
+      "kamis_benchmark_stale": true,
+      "spread_vs_kamis_pct": -50.4,
+      "kamis_benchmark_age_days": 31,
+      "kamis_benchmark_stale_by_age": true,
+      "kamis_grade_match_corrected": false,
+      "signal_as_of": "2027-01-01",
+      "signal_stale": false,
+      "buy_signal": "적극매수(저점·전국소매평균 대비 유리)"
+    },
+    {
+      "product_id": "09002692",
+      "source_ids": [
+        "09002692"
+      ],
+      "name": "한우 등심 스테이크용 1등급 (국내산) 100g",
+      "raw_names": [
+        "한우 등심 스테이크용 1등급 (국내산) 100g"
+      ],
+      "category": "한우",
+      "latest_date": "2027-01-01",
+      "latest_100g_krw": 5980.0,
+      "observations": 43,
+      "avg_7d_100g_krw": 7882.9,
+      "avg_30d_100g_krw": 8837.3,
+      "hist_min_100g_krw": 5888.0,
+      "hist_max_100g_krw": 12800.0,
+      "spread_vs_30d_pct": -32.3,
+      "kamis_match": "소/등심(1등급)",
+      "kamis_national_100g_krw": 12066,
+      "kamis_benchmark_date": "2026-12-01",
+      "kamis_benchmark_stale": true,
+      "spread_vs_kamis_pct": -50.4,
+      "kamis_benchmark_age_days": 31,
+      "kamis_benchmark_stale_by_age": true,
+      "kamis_grade_match_corrected": false,
+      "signal_as_of": "2027-01-01",
+      "signal_stale": false,
+      "buy_signal": "적극매수(저점·전국소매평균 대비 유리)"
+    },
+    {
+      "product_id": "09002746",
+      "source_ids": [
+        "09002746",
+        "legacy:한우-등심-1-plus등급-구이용-국내산-100g"
+      ],
+      "name": "한우 등심 구이용 1+등급 (국내산) 100g",
+      "raw_names": [
+        "한우 등심 1+등급 구이용 (국내산) 100g"
+      ],
+      "category": "한우",
+      "latest_date": "2027-01-01",
+      "latest_100g_krw": 7900.0,
+      "observations": 136,
+      "avg_7d_100g_krw": 14671.4,
+      "avg_30d_100g_krw": 13014.7,
+      "hist_min_100g_krw": 6320.0,
+      "hist_max_100g_krw": 15800.0,
+      "spread_vs_30d_pct": -39.3,
+      "kamis_match": "소/등심(1+등급)",
+      "kamis_national_100g_krw": 14243,
+      "kamis_benchmark_date": "2026-12-01",
+      "kamis_benchmark_stale": true,
+      "spread_vs_kamis_pct": -44.5,
+      "kamis_benchmark_age_days": 31,
+      "kamis_benchmark_stale_by_age": true,
+      "kamis_grade_match_corrected": true,
+      "signal_as_of": "2027-01-01",
+      "signal_stale": false,
+      "buy_signal": "적극매수(저점·전국소매평균 대비 유리)"
+    },
+    {
+      "product_id": "09005525",
+      "source_ids": [
+        "09005525"
+      ],
+      "name": "한우 등심 스테이크용 1+등급 100g",
+      "raw_names": [
+        "한우 등심 스테이크용 1+등급 100g"
+      ],
+      "category": "한우",
+      "latest_date": "2027-01-01",
+      "latest_100g_krw": 7900.0,
+      "observations": 50,
+      "avg_7d_100g_krw": 14671.4,
+      "avg_30d_100g_krw": 13014.7,
+      "hist_min_100g_krw": 7900.0,
+      "hist_max_100g_krw": 15800.0,
+      "spread_vs_30d_pct": -39.3,
+      "kamis_match": "소/등심(1+등급)",
+      "kamis_national_100g_krw": 14243,
+      "kamis_benchmark_date": "2026-12-01",
+      "kamis_benchmark_stale": true,
+      "spread_vs_kamis_pct": -44.5,
+      "kamis_benchmark_age_days": 31,
+      "kamis_benchmark_stale_by_age": true,
+      "kamis_grade_match_corrected": true,
+      "signal_as_of": "2027-01-01",
+      "signal_stale": false,
+      "buy_signal": "적극매수(저점·전국소매평균 대비 유리)"
+    },
+    {
+      "product_id": "02945378",
+      "source_ids": [
+        "02945378",
+        "legacy:한우-등심-1-plus-plus등급-구이용-국내산-100g"
+      ],
+      "name": "한우 등심 구이용 1++등급 (국내산) 100g",
+      "raw_names": [
+        "한우 등심 1++등급 구이용 (국내산) 100g"
+      ],
+      "category": "한우",
+      "latest_date": "2027-01-01",
+      "latest_100g_krw": 9400.0,
+      "observations": 70,
+      "avg_7d_100g_krw": 17457.1,
+      "avg_30d_100g_krw": 16756.0,
+      "hist_min_100g_krw": 9300.0,
+      "hist_max_100g_krw": 19800.0,
+      "spread_vs_30d_pct": -43.9,
+      "kamis_match": "소/등심(1++등급)",
+      "kamis_national_100g_krw": 16602,
+      "kamis_benchmark_date": "2026-12-01",
+      "kamis_benchmark_stale": true,
+      "spread_vs_kamis_pct": -43.4,
+      "kamis_benchmark_age_days": 31,
+      "kamis_benchmark_stale_by_age": true,
+      "kamis_grade_match_corrected": true,
+      "signal_as_of": "2027-01-01",
+      "signal_stale": false,
+      "buy_signal": "적극매수(저점·전국소매평균 대비 유리)"
+    },
+    {
+      "product_id": "13757212",
+      "source_ids": [
+        "13757212"
+      ],
+      "name": "한돈 냉장 삼겹살 (국내산) 100g",
+      "raw_names": [
+        "돼지 냉장 삼겹살 (국내산) 100g",
+        "한돈 냉장 삼겹살 (국내산) 100g"
+      ],
+      "category": "한돈·돼지",
+      "latest_date": "2027-01-01",
+      "latest_100g_krw": 1590.0,
+      "observations": 50,
+      "avg_7d_100g_krw": 2078.6,
+      "avg_30d_100g_krw": 1844.5,
+      "hist_min_100g_krw": 1490.0,
+      "hist_max_100g_krw": 2980.0,
+      "spread_vs_30d_pct": -13.8,
+      "kamis_match": "돼지/삼겹살",
+      "kamis_national_100g_krw": 2789,
+      "kamis_benchmark_date": "2026-12-01",
+      "kamis_benchmark_stale": true,
+      "spread_vs_kamis_pct": -43.0,
+      "kamis_benchmark_age_days": 31,
+      "kamis_benchmark_stale_by_age": true,
+      "kamis_grade_match_corrected": false,
+      "signal_as_of": "2027-01-01",
+      "signal_stale": false,
+      "buy_signal": "적극매수(저점·전국소매평균 대비 유리)"
+    },
     {
       "product_id": "13882167",
       "source_ids": [
@@ -39,190 +408,6 @@
       "signal_as_of": "2027-01-01",
       "signal_stale": false,
       "buy_signal": "관망(역대 최고가 부근)"
-    },
-    {
-      "product_id": "01794939",
-      "source_ids": [
-        "01794939",
-        "legacy:한우-등심-1등급-구이용-국내산-100g"
-      ],
-      "name": "한우 등심 구이용 1등급 (국내산) 100g",
-      "raw_names": [
-        "한우 등심 1등급 구이용 (국내산) 100g"
-      ],
-      "category": "한우",
-      "latest_date": "2027-01-01",
-      "latest_100g_krw": 10800.0,
-      "observations": 102,
-      "avg_7d_100g_krw": 10800.0,
-      "avg_30d_100g_krw": 9228.7,
-      "hist_min_100g_krw": 5192.0,
-      "hist_max_100g_krw": 12800.0,
-      "spread_vs_30d_pct": 17.0,
-      "kamis_match": "소/등심(1등급)",
-      "kamis_national_100g_krw": 12066,
-      "kamis_benchmark_date": "2026-12-01",
-      "kamis_benchmark_stale": true,
-      "spread_vs_kamis_pct": -10.5,
-      "kamis_benchmark_age_days": 31,
-      "kamis_benchmark_stale_by_age": true,
-      "kamis_grade_match_corrected": false,
-      "signal_as_of": "2027-01-01",
-      "signal_stale": false,
-      "buy_signal": "관망"
-    },
-    {
-      "product_id": "09002692",
-      "source_ids": [
-        "09002692"
-      ],
-      "name": "한우 등심 스테이크용 1등급 (국내산) 100g",
-      "raw_names": [
-        "한우 등심 스테이크용 1등급 (국내산) 100g"
-      ],
-      "category": "한우",
-      "latest_date": "2027-01-01",
-      "latest_100g_krw": 10800.0,
-      "observations": 43,
-      "avg_7d_100g_krw": 8571.4,
-      "avg_30d_100g_krw": 8998.0,
-      "hist_min_100g_krw": 5888.0,
-      "hist_max_100g_krw": 12800.0,
-      "spread_vs_30d_pct": 20.0,
-      "kamis_match": "소/등심(1등급)",
-      "kamis_national_100g_krw": 12066,
-      "kamis_benchmark_date": "2026-12-01",
-      "kamis_benchmark_stale": true,
-      "spread_vs_kamis_pct": -10.5,
-      "kamis_benchmark_age_days": 31,
-      "kamis_benchmark_stale_by_age": true,
-      "kamis_grade_match_corrected": false,
-      "signal_as_of": "2027-01-01",
-      "signal_stale": false,
-      "buy_signal": "관망"
-    },
-    {
-      "product_id": "13757212",
-      "source_ids": [
-        "13757212"
-      ],
-      "name": "한돈 냉장 삼겹살 (국내산) 100g",
-      "raw_names": [
-        "돼지 냉장 삼겹살 (국내산) 100g",
-        "한돈 냉장 삼겹살 (국내산) 100g"
-      ],
-      "category": "한돈·돼지",
-      "latest_date": "2027-01-01",
-      "latest_100g_krw": 2980.0,
-      "observations": 50,
-      "avg_7d_100g_krw": 2277.1,
-      "avg_30d_100g_krw": 1890.9,
-      "hist_min_100g_krw": 1490.0,
-      "hist_max_100g_krw": 2980.0,
-      "spread_vs_30d_pct": 57.6,
-      "kamis_match": "돼지/삼겹살",
-      "kamis_national_100g_krw": 2789,
-      "kamis_benchmark_date": "2026-12-01",
-      "kamis_benchmark_stale": true,
-      "spread_vs_kamis_pct": 6.8,
-      "kamis_benchmark_age_days": 31,
-      "kamis_benchmark_stale_by_age": true,
-      "kamis_grade_match_corrected": false,
-      "signal_as_of": "2027-01-01",
-      "signal_stale": false,
-      "buy_signal": "관망(역대 최고가 부근)"
-    },
-    {
-      "product_id": "09002746",
-      "source_ids": [
-        "09002746",
-        "legacy:한우-등심-1-plus등급-구이용-국내산-100g"
-      ],
-      "name": "한우 등심 구이용 1+등급 (국내산) 100g",
-      "raw_names": [
-        "한우 등심 1+등급 구이용 (국내산) 100g"
-      ],
-      "category": "한우",
-      "latest_date": "2027-01-01",
-      "latest_100g_krw": 15800.0,
-      "observations": 136,
-      "avg_7d_100g_krw": 15800.0,
-      "avg_30d_100g_krw": 13278.0,
-      "hist_min_100g_krw": 6320.0,
-      "hist_max_100g_krw": 15800.0,
-      "spread_vs_30d_pct": 19.0,
-      "kamis_match": "소/등심(1+등급)",
-      "kamis_national_100g_krw": 14243,
-      "kamis_benchmark_date": "2026-12-01",
-      "kamis_benchmark_stale": true,
-      "spread_vs_kamis_pct": 10.9,
-      "kamis_benchmark_age_days": 31,
-      "kamis_benchmark_stale_by_age": true,
-      "kamis_grade_match_corrected": true,
-      "signal_as_of": "2027-01-01",
-      "signal_stale": false,
-      "buy_signal": "관망(역대 최고가 부근)"
-    },
-    {
-      "product_id": "09005525",
-      "source_ids": [
-        "09005525"
-      ],
-      "name": "한우 등심 스테이크용 1+등급 100g",
-      "raw_names": [
-        "한우 등심 스테이크용 1+등급 100g"
-      ],
-      "category": "한우",
-      "latest_date": "2027-01-01",
-      "latest_100g_krw": 15800.0,
-      "observations": 50,
-      "avg_7d_100g_krw": 15800.0,
-      "avg_30d_100g_krw": 13278.0,
-      "hist_min_100g_krw": 7900.0,
-      "hist_max_100g_krw": 15800.0,
-      "spread_vs_30d_pct": 19.0,
-      "kamis_match": "소/등심(1+등급)",
-      "kamis_national_100g_krw": 14243,
-      "kamis_benchmark_date": "2026-12-01",
-      "kamis_benchmark_stale": true,
-      "spread_vs_kamis_pct": 10.9,
-      "kamis_benchmark_age_days": 31,
-      "kamis_benchmark_stale_by_age": true,
-      "kamis_grade_match_corrected": true,
-      "signal_as_of": "2027-01-01",
-      "signal_stale": false,
-      "buy_signal": "관망(역대 최고가 부근)"
-    },
-    {
-      "product_id": "02945378",
-      "source_ids": [
-        "02945378",
-        "legacy:한우-등심-1-plus-plus등급-구이용-국내산-100g"
-      ],
-      "name": "한우 등심 구이용 1++등급 (국내산) 100g",
-      "raw_names": [
-        "한우 등심 1++등급 구이용 (국내산) 100g"
-      ],
-      "category": "한우",
-      "latest_date": "2027-01-01",
-      "latest_100g_krw": 18800.0,
-      "observations": 70,
-      "avg_7d_100g_krw": 18800.0,
-      "avg_30d_100g_krw": 17069.3,
-      "hist_min_100g_krw": 9300.0,
-      "hist_max_100g_krw": 19800.0,
-      "spread_vs_30d_pct": 10.1,
-      "kamis_match": "소/등심(1++등급)",
-      "kamis_national_100g_krw": 16602,
-      "kamis_benchmark_date": "2026-12-01",
-      "kamis_benchmark_stale": true,
-      "spread_vs_kamis_pct": 13.2,
-      "kamis_benchmark_age_days": 31,
-      "kamis_benchmark_stale_by_age": true,
-      "kamis_grade_match_corrected": true,
-      "signal_as_of": "2027-01-01",
-      "signal_stale": false,
-      "buy_signal": "관망"
     },
     {
       "product_id": "legacy:돼지-삼겹살-100g",
