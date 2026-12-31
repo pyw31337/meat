@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import sys
@@ -23,6 +24,41 @@ PUBLIC = ROOT / "public"
 def search_text(value: str) -> str:
     s = unicodedata.normalize("NFKC", str(value or "")).lower().strip()
     return " ".join(s.split())
+
+
+def standardize_missing_item(item: dict[str, Any]) -> dict[str, Any]:
+    """lets.missing_queue.v1 표준 형식으로 누락 항목을 발행한다."""
+    result = dict(item)
+    ext = dict(result.get("ext") or {})
+    reason = result.get("reason") or "not_found"
+    if reason not in ("not_found", "ambiguous", "stale", "invalid"):
+        ext.setdefault("cause", reason)
+        reason = "not_found"
+    allowed = {
+        "id", "name", "entity_kind", "owner", "source_service", "context_url",
+        "context_snippet", "count", "status", "reason", "first_seen", "last_seen",
+        "raw_id", "candidates", "ext",
+    }
+    for key in list(result):
+        if key not in allowed:
+            ext.setdefault(key, result[key])
+            del result[key]
+    whitespace = re.compile("[\t\n\u000b\f\r \u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]+")
+    normalized = unicodedata.normalize("NFKC", str(result["name"])).lower()
+    normalized = whitespace.sub(" ", normalized).strip(" ")
+    kind = str(result["entity_kind"])
+    if kind == "metro_station" and len(normalized) > 1 and normalized.endswith("역"):
+        normalized = normalized[:-1].strip(" ")
+    key_text = f"{result['source_service']}|{kind}|{normalized}"
+    result["id"] = hashlib.sha1(key_text.encode("utf-8")).hexdigest()[:12]
+    result["status"] = "open"
+    result["reason"] = reason
+    if reason == "ambiguous":
+        result.setdefault("candidates", [])
+    result["ext"] = ext
+    ordered = {"id": result.pop("id")}
+    ordered.update(result)
+    return ordered
 
 
 def shard_of(value: str) -> str:
@@ -143,11 +179,13 @@ def main() -> int:
             "context_url": f"https://pyw31337.github.io/meat/detail.html?id={pid}",
             "context_snippet": entry.get("description") or "",
             "count": 1,
-            "reason": "owner_shard_unavailable" if not cart_live else "not_found",
+            "reason": "not_found",
             "first_seen": today,
             "last_seen": today,
+            "ext": {} if cart_live else {"cause": "owner_shard_unavailable"},
         })
 
+    missing_items = [standardize_missing_item(item) for item in missing_items]
     mq_doc = {
         "schema": "lets.missing_queue.v1",
         "service": "meat",
