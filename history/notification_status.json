@@ -1,6 +1,6 @@
 {
-  "checked_at": "2027-01-02T00:39:32.338262+09:00",
-  "status": "delivered",
+  "checked_at": "2027-01-02T03:41:45.724480+09:00",
+  "status": "already_sent",
   "eligible_count": 3,
   "delivered": true,
   "configured_channels": [
