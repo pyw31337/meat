@@ -8,6 +8,7 @@ const readJson = (relative) => JSON.parse(fs.readFileSync(new URL(relative, impo
 const pricesCsv = fs.readFileSync(new URL('../history/prices.csv', import.meta.url), 'utf8');
 const analytics = readJson('../data/integrated_meat_analytics.json');
 const kamis = readJson('../data/kamis_benchmark.json');
+const notificationStatus = readJson('../history/notification_status.json');
 
 function buildRepositoryData(today) {
   return buildMeatData({
@@ -15,7 +16,7 @@ function buildRepositoryData(today) {
     analytics,
     kamis,
     observability: readJson('../data/observability/latest.json'),
-    notificationStatus: readJson('../history/notification_status.json'),
+    notificationStatus,
     contractStatus: readJson('../data/observability/collection_contract_status.json'),
     today,
   });
@@ -127,7 +128,9 @@ test('meta records data provenance without inventing mart prices', () => {
   assert.equal(data.meta.kamisLivestockCount, kamis.livestock_benchmarks.length);
   assert.equal(data.meta.kamisRetailRows, kamis.counts.kamis_retail_rows);
   assert.equal(data.meta.observability.stages.collect.status, 'success');
-  assert.equal(data.meta.notificationStatus.status, 'not_eligible');
+  // 알림 상태는 수집기가 기록한 파일을 그대로 옮긴다(하루 중 조건 충족 여부에 따라 값이 바뀐다)
+  assert.deepEqual(data.meta.notificationStatus, notificationStatus);
+  assert.ok(['not_eligible', 'already_sent', 'delivered', 'failed'].includes(data.meta.notificationStatus.status));
   assert.ok(data.kamisLivestock.every((row) => row.source === 'kamis.or.kr'));
   assert.ok(data.products.every((product) => product.photo && product.sub));
 });
