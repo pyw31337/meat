@@ -1,26 +1,26 @@
 {
   "schema": "lets_observability_v1",
-  "run_id": "meat-20270102T054633Z",
-  "observed_at": "2027-01-02T05:46:33.032598+00:00",
+  "run_id": "meat-20270102T094339Z",
+  "observed_at": "2027-01-02T09:43:39.585676+00:00",
   "service_id": "meat",
   "source": "megamart + kamis.or.kr",
   "stages": {
     "collect": {
       "status": "success",
-      "ok": 1206,
+      "ok": 1207,
       "external_fetched": 146,
-      "ledger_verified": 1060,
+      "ledger_verified": 1061,
       "artifact": true
     },
     "analyze": {
       "status": "success",
       "ok": 11,
-      "detail": "메가마트 1060건 × KAMIS 기준 146행 교차 11건"
+      "detail": "메가마트 1061건 × KAMIS 기준 146행 교차 11건"
     },
     "quality": {
       "status": "attention",
       "quality_issue_count": 1,
-      "detail": "KAMIS 기준일 2026-12-02(31.6일 전)"
+      "detail": "KAMIS 기준일 2026-12-02(31.8일 전)"
     },
     "publish": {
       "status": "success",
@@ -29,25 +29,25 @@
     "kamis": {
       "status": "stale",
       "benchmark_date": "2026-12-02",
-      "age_days": 31.6,
+      "age_days": 31.8,
       "file_generated_at": "2026-12-03T10:02:10.048684+09:00",
-      "file_age_hours": 724.7,
+      "file_age_hours": 728.7,
       "detail": "KAMIS Open-API 인증키 미설정으로 정기 수집 미연결 — data/kamis_benchmark.json 은 마지막 생성 파일 그대로"
     }
   },
   "counts": {
-    "records": 1060,
-    "unique_records": 1060,
+    "records": 1061,
+    "unique_records": 1061,
     "kamis_retail_rows": 146,
     "megamart_vs_kamis": 11,
     "kamis_benchmark_rows": 68,
     "kamis_latest_date": "2026-12-02",
-    "kamis_age_days": 31.6,
-    "increment": 7,
+    "kamis_age_days": 31.8,
+    "increment": 8,
     "increment_date": "2027-01-02"
   },
   "artifacts": {
-    "history": "3b0f261eccb831c6dc38f9619e40d32434ed3649aece9736dca7726347967e7e",
+    "history": "d597444c25f9c65137a09c260eca2174f6a834a24f50c40f969d512a66039d17",
     "kamis": "2d270ca42b84a9040bbeee12b62329ea535024473d1c6677765cbacbfa54bd2a"
   },
   "note": "Persisted MegaMart price history cross-validated against aT KAMIS retail benchmark (KAMIS 기준일과 경과일을 함께 기록)."
